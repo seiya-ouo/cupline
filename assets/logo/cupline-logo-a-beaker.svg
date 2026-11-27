@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="杯线 Cupline 主标：量杯、渐变酒液与山形冰块">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="杯线 Cupline 主标：量杯、渐变酒液与方块冰山脉">
   <defs>
     <linearGradient id="mk-liq" x1="0.2" y1="0" x2="0.8" y2="1">
       <stop offset="0" stop-color="#FF4500"/>
@@ -11,16 +11,26 @@
     </clipPath>
   </defs>
 
-  <!-- 酒液 -->
+  <!-- 渐变酒液 -->
   <g clip-path="url(#mk-body)">
     <rect x="150" y="214" width="212" height="210" fill="url(#mk-liq)"/>
   </g>
 
-  <!-- 山形冰块（对比色浅蓝，位于酒液上方） -->
+  <!-- 方块冰山脉：方形冰块堆成山，最高点不超过液面 -->
   <g clip-path="url(#mk-body)">
-    <path d="M186 214 L208 170 L232 214 Z M246 214 L272 148 L302 214 Z M310 214 L326 186 L336 214 Z"
-          fill="#DDF3FA" stroke="#FFF3EC" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M208 174 L208 208 M272 152 L272 208 M326 190 L326 208" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#DDF3FA" stroke="#FFF3EC" stroke-width="3" stroke-linejoin="round">
+              <rect x="188" y="270" width="27" height="27"/>
+        <rect x="215" y="270" width="27" height="27"/>
+        <rect x="242" y="270" width="27" height="27"/>
+        <rect x="201" y="243" width="27" height="27"/>
+        <rect x="228" y="243" width="27" height="27"/>
+        <rect x="215" y="216" width="27" height="27"/>
+        <rect x="269" y="270" width="27" height="27"/>
+        <rect x="296" y="270" width="27" height="27"/>
+        <rect x="323" y="270" width="27" height="27"/>
+        <rect x="282" y="243" width="27" height="27"/>
+        <rect x="309" y="243" width="27" height="27"/>
+    </g>
   </g>
 
   <!-- 杯身 -->
@@ -29,11 +39,11 @@
     <path d="M168 128 L186 388 Q190 406 208 406 L304 406 Q322 406 326 388 L344 128" stroke-width="15"/>
   </g>
 
-  <!-- 外置刻度 -->
-  <g stroke="#FFF3EC" stroke-opacity="0.82" stroke-width="8" stroke-linecap="round">
-    <path d="M141 176 H173"/>
-    <path d="M145 226 H177"/>
-    <path d="M148 276 H180"/>
-    <path d="M142 326 H184"/>
+  <!-- 内嵌刻度 -->
+  <g stroke="#FFF3EC" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round">
+    <path d="M174 176 H194"/>
+    <path d="M178 226 H198"/>
+    <path d="M181 276 H201"/>
+    <path d="M185 326 H205"/>
   </g>
 </svg>
