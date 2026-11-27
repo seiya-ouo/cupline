@@ -1,0 +1,30 @@
+# Android / Gradle
+*.iml
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# IDE
+.idea/
+*.hprof
+
+# 签名与密钥（绝不入库）
+*.jks
+*.keystore
+keystore.properties
+
+# 构建产物（APK 放 GitHub Releases，不入库）
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 本地临时
+_tmp/

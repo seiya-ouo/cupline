@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="杯线 Cupline App 图标（白底）">
+  <defs>
+    <linearGradient id="ik-liq" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FF4500"/>
+      <stop offset="0.45" stop-color="#FF6B4A"/>
+      <stop offset="0.75" stop-color="#FF8FA8"/>
+      <stop offset="1" stop-color="#FFB6C1"/>
+    </linearGradient>
+    <clipPath id="ik-body">
+      <path d="M168 128 L186 388 Q190 406 208 406 L304 406 Q322 406 326 388 L344 128 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 白底 -->
+  <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
+  <rect x="2" y="2" width="508" height="508" rx="110" fill="none" stroke="#EFE2DC" stroke-width="4"/>
+
+  <g transform="translate(256,250) scale(1.22) translate(-256,-250)">
+    <!-- 渐变酒液 -->
+    <g clip-path="url(#ik-body)">
+      <rect x="150" y="214" width="212" height="210" fill="url(#ik-liq)"/>
+    </g>
+
+    <!-- 山形冰块 -->
+    <g clip-path="url(#ik-body)">
+      <path d="M186 214 L208 170 L232 214 Z M246 214 L272 148 L302 214 Z M310 214 L326 186 L336 214 Z"
+            fill="#DDF3FA" stroke="#8FC0D2" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M208 174 L208 208 M272 152 L272 208 M326 190 L326 208" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- 杯身（深墨，白底可读） -->
+    <g fill="none" stroke="#2A1410" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M168 128 H344" stroke-width="15"/>
+      <path d="M168 128 L186 388 Q190 406 208 406 L304 406 Q322 406 326 388 L344 128" stroke-width="15"/>
+    </g>
+
+    <!-- 外置刻度 -->
+    <g stroke="#2A1410" stroke-opacity="0.85" stroke-width="8" stroke-linecap="round">
+      <path d="M141 176 H173"/>
+      <path d="M145 226 H177"/>
+      <path d="M148 276 H180"/>
+      <path d="M142 326 H184"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="杯线 Cupline 字标草案">
+  <defs>
+    <linearGradient id="markGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F7D391"/>
+      <stop offset="1" stop-color="#C98A33"/>
+    </linearGradient>
+    <linearGradient id="wordFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF6EC"/>
+      <stop offset="1" stop-color="#E8DDCB"/>
+    </linearGradient>
+    <clipPath id="markClip">
+      <circle cx="150" cy="160" r="78"/>
+    </clipPath>
+  </defs>
+
+  <!-- 图形标：杯口与弦 -->
+  <g>
+    <circle cx="150" cy="160" r="78" fill="none" stroke="#F3EDE3" stroke-width="7"/>
+    <g clip-path="url(#markClip)">
+      <rect x="60" y="190" width="180" height="60" fill="#E9B45B" opacity="0.42"/>
+    </g>
+    <path d="M66 190 H234" fill="none" stroke="url(#markGold)" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 中文名 -->
+  <text x="300" y="200" font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',SimSun,serif"
+        font-size="132" fill="url(#wordFill)" letter-spacing="4">杯线</text>
+
+  <!-- 英文名 -->
+  <text x="304" y="252" font-family="'Helvetica Neue',Arial,sans-serif" font-size="28"
+        fill="#E9B45B" letter-spacing="14">CUPLINE</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="杯线 Cupline 字标（浅色背景用）">
+  <defs>
+    <linearGradient id="markGoldDark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D99538"/>
+      <stop offset="1" stop-color="#A86A1E"/>
+    </linearGradient>
+    <clipPath id="markClipDark">
+      <circle cx="150" cy="160" r="78"/>
+    </clipPath>
+  </defs>
+
+  <!-- 图形标：杯口与弦（浅底版本） -->
+  <g>
+    <circle cx="150" cy="160" r="78" fill="none" stroke="#2B2118" stroke-width="7"/>
+    <g clip-path="url(#markClipDark)">
+      <rect x="60" y="190" width="180" height="60" fill="#E9B45B" opacity="0.55"/>
+    </g>
+    <path d="M66 190 H234" fill="none" stroke="url(#markGoldDark)" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 中文名 -->
+  <text x="300" y="200" font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',SimSun,serif"
+        font-size="132" fill="#241A12" letter-spacing="4">杯线</text>
+
+  <!-- 英文名 -->
+  <text x="304" y="252" font-family="'Helvetica Neue',Arial,sans-serif" font-size="28"
+        fill="#A86A1E" letter-spacing="14">CUPLINE</text>
+</svg>

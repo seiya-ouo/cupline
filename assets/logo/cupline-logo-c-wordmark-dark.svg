@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-label="杯线 Cupline 字标（浅底）">
+  <defs>
+    <linearGradient id="wdm-liq" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FF4500"/>
+      <stop offset="0.45" stop-color="#FF6B4A"/>
+      <stop offset="0.75" stop-color="#FF8FA8"/>
+      <stop offset="1" stop-color="#FFB6C1"/>
+    </linearGradient>
+    <linearGradient id="wdm-text" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D93A00"/>
+      <stop offset="1" stop-color="#E87F96"/>
+    </linearGradient>
+    <clipPath id="wdm-body">
+      <path d="M168 128 L186 388 Q190 406 208 406 L304 406 Q322 406 326 388 L344 128 Z"/>
+    </clipPath>
+  </defs>
+
+  <g transform="translate(18,30) scale(0.46)">
+    <g clip-path="url(#wdm-body)">
+      <rect x="150" y="214" width="212" height="200" fill="url(#wdm-liq)"/>
+    </g>
+    <g clip-path="url(#wdm-body)">
+      <path d="M186 214 L208 170 L232 214 Z M246 214 L272 148 L302 214 Z M310 214 L326 186 L336 214 Z"
+            fill="#DDF3FA" stroke="#2A1410" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M208 174 L208 208 M272 152 L272 208 M326 190 L326 208" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g fill="none" stroke="#2A1410" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M168 128 H344" stroke-width="15"/>
+      <path d="M168 128 L186 388 Q190 406 208 406 L304 406 Q322 406 326 388 L344 128" stroke-width="15"/>
+    </g>
+    <g stroke="#2A1410" stroke-opacity="0.86" stroke-width="8" stroke-linecap="round">
+      <path d="M141 176 H173"/>
+      <path d="M145 226 H177"/>
+      <path d="M148 276 H180"/>
+      <path d="M142 326 H184"/>
+    </g>
+  </g>
+
+  <text x="296" y="200" font-family="'Source Han Serif SC','Noto Serif SC','Songti SC',SimSun,serif"
+        font-size="144" fill="#2A1410" letter-spacing="4">杯线</text>
+
+  <text x="300" y="254" font-family="'Helvetica Neue',Arial,sans-serif" font-size="30"
+        fill="#C23A12" letter-spacing="16">CUPLINE</text>
+
+  <path d="M300 284 H800" fill="none" stroke="url(#wdm-text)" stroke-width="6" stroke-linecap="round" opacity="0.85"/>
+</svg>
