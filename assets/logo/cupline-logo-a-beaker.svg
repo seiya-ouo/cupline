@@ -1,10 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="杯线 Cupline 主标：量杯、渐变酒液与方块冰山脉">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="杯线 Cupline 主标：量杯、渐变酒液与冰块">
   <defs>
     <linearGradient id="mk-liq" x1="0.2" y1="0" x2="0.8" y2="1">
       <stop offset="0" stop-color="#FF4500"/>
       <stop offset="0.45" stop-color="#FF6B4A"/>
       <stop offset="0.75" stop-color="#FF8FA8"/>
       <stop offset="1" stop-color="#FFB6C1"/>
+    </linearGradient>
+    <linearGradient id="mk-ice" gradientUnits="userSpaceOnUse" x1="200" y1="214" x2="330" y2="300">
+      <stop offset="0" stop-color="#F7FDFF"/>
+      <stop offset="0.45" stop-color="#DFF4FB"/>
+      <stop offset="1" stop-color="#B9DFEE"/>
     </linearGradient>
     <clipPath id="mk-body">
       <path d="M168 128 L186 388 Q190 406 208 406 L304 406 Q322 406 326 388 L344 128 Z"/>
@@ -16,20 +21,18 @@
     <rect x="150" y="214" width="212" height="210" fill="url(#mk-liq)"/>
   </g>
 
-  <!-- 方块冰山脉：方形冰块堆成山，最高点不超过液面 -->
+  <!-- 冰块：不规则方块、渐变填充，最高点不超过液面 -->
   <g clip-path="url(#mk-body)">
-    <g fill="#DDF3FA" stroke="#FFF3EC" stroke-width="3" stroke-linejoin="round">
-              <rect x="188" y="270" width="27" height="27"/>
-        <rect x="215" y="270" width="27" height="27"/>
-        <rect x="242" y="270" width="27" height="27"/>
-        <rect x="201" y="243" width="27" height="27"/>
-        <rect x="228" y="243" width="27" height="27"/>
-        <rect x="215" y="216" width="27" height="27"/>
-        <rect x="269" y="270" width="27" height="27"/>
-        <rect x="296" y="270" width="27" height="27"/>
-        <rect x="323" y="270" width="27" height="27"/>
-        <rect x="282" y="243" width="27" height="27"/>
-        <rect x="309" y="243" width="27" height="27"/>
+    <g fill="url(#mk-ice)" stroke="#FFF3EC" stroke-width="3" stroke-linejoin="round">
+      <rect x="202" y="222" width="46" height="46" rx="7" transform="rotate(-14 225 245)"/>
+      <rect x="242" y="220" width="40" height="40" rx="6" transform="rotate(8 262 240)"/>
+      <rect x="274" y="222" width="48" height="48" rx="7" transform="rotate(-8 298 246)"/>
+      <rect x="234" y="258" width="32" height="32" rx="5" transform="rotate(16 250 274)"/>
+    </g>
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2.5">
+      <rect x="210" y="230" width="30" height="30" rx="4" transform="rotate(-14 225 245)"/>
+      <rect x="249" y="227" width="26" height="26" rx="3" transform="rotate(8 262 240)"/>
+      <rect x="283" y="231" width="32" height="32" rx="4" transform="rotate(-8 298 246)"/>
     </g>
   </g>
 
