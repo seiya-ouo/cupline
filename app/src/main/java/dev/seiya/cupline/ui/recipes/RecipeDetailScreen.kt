@@ -135,7 +135,7 @@ fun RecipeDetailScreen(
                                 text = buildString {
                                     if (ml != null) {
                                         append("%.1f ml".format(ml))
-                                        append("  ·  %.2f 份".format(ml / 30.0))
+                                        append("  ·  %.2f oz".format(ml / 29.5735))
                                     } else append("适量")
                                 },
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

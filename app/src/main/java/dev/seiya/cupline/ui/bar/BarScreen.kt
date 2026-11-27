@@ -86,7 +86,7 @@ fun BarScreen(container: AppContainer, nav: NavController) {
             val grouped = items.groupBy { it.category }
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 grouped.forEach { (category, list) ->
@@ -178,9 +178,28 @@ private fun AddIngredientDialog(
     var category by remember { mutableStateOf("基酒") }
     var abv by remember { mutableStateOf("") }
 
-    val filtered = remember(query, dict) {
-        if (query.isBlank()) dict.take(24)
-        else dict.filter {
+    val categoryOrder = remember {
+        listOf("基酒", "利口酒", "葡萄酒·味美思", "苦精", "果汁", "糖浆", "气泡·苏打", "乳制品·蛋", "香料·装饰", "其他")
+            .withIndex().associate { it.value to it.index }
+    }
+    val common = remember {
+        listOf(
+            "金酒", "伏特加", "白朗姆", "龙舌兰", "波本", "黑麦威士忌", "干邑",
+            "金巴利", "甜味美思", "干味美思", "青柠汁", "柠檬汁", "糖浆", "苏打水", "汤力水", "蛋清", "薄荷", "橙皮",
+        ).withIndex().associate { it.value to it.index }
+    }
+    val ordered = remember(dict, categoryOrder, common) {
+        dict.sortedWith(
+            compareBy(
+                { categoryOrder[it.category] ?: 99 },
+                { common[it.name] ?: 999 },
+                { it.name },
+            ),
+        )
+    }
+    val filtered = remember(query, ordered) {
+        if (query.isBlank()) ordered.take(24)
+        else ordered.filter {
             it.name.contains(query, ignoreCase = true) ||
                 it.nameEn?.contains(query, ignoreCase = true) == true
         }.take(24)
