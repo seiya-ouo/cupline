@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220" role="img" aria-label="cupline 文字字标">
+  <defs>
+    <linearGradient id="wm-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF4500"/>
+      <stop offset="0.45" stop-color="#FF6B4A"/>
+      <stop offset="1" stop-color="#FFB6C1"/>
+    </linearGradient>
+  </defs>
+  <text x="24" y="160"
+        font-family="Inter, Manrope, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        font-weight="600" font-size="168" letter-spacing="-3"
+        fill="url(#wm-grad)">cupline</text>
+</svg>

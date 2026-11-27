@@ -1,8 +1,8 @@
 # 杯线 Cupline
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/cupline-logo-c-wordmark.svg">
-  <img src="assets/logo/cupline-logo-c-wordmark-dark.svg" alt="杯线 Cupline" width="420">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo/cupline-wordmark.svg">
+  <img src="assets/logo/cupline-wordmark-ink.svg" alt="cupline" width="380">
 </picture>
 
 > 把家里现有的酒和材料，变成一杯"量到线"的鸡尾酒。
@@ -48,7 +48,7 @@ Key 用 Android Keystore 加密后只存本机，不上传、不写日志、不�
 |---|---|
 | [需求文档（PRD v0.4）](docs/需求文档.md) | 功能、AI 方案、数据模型、技术选型、验收标准 |
 | [评审记录](docs/评审记录-2026-11-28.md) | v0.1 独立评审的 12 条问题与处理 |
-| [Logo 预览](assets/logo/preview.html) | 量杯主标 + 山形冰 + 字标 + 白底图标，浏览器直接打开 |
+| [Logo 预览](assets/logo/preview.html) | 文字字标 `cupline`（深/浅/单色）+ 字母 c 图标，浏览器直接打开 |
 
 ## 路线图
 

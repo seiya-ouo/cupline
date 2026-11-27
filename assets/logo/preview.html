@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>杯线 Cupline · Logo 预览（量杯 + 渐变酒液 + 冰块）</title>
+<title>cupline · 文字字标预览</title>
 <style>
   :root {
     --bg: #120D0C;
@@ -11,7 +11,6 @@
     --line: rgba(255, 182, 193, 0.16);
     --cream: #FFF3EC;
     --muted: #B9A69C;
-    --ice: #DDF3FA;
     --grad: linear-gradient(90deg, #FF4500 0%, #FF6B4A 45%, #FFB6C1 100%);
   }
   * { box-sizing: border-box; }
@@ -23,139 +22,129 @@
     padding: 40px 24px 72px;
   }
   .wrap { max-width: 1120px; margin: 0 auto; }
-  header { margin-bottom: 36px; }
+  header { margin-bottom: 34px; }
   .kicker { font-size: 12px; letter-spacing: .28em; color: #FF8FA8; text-transform: uppercase; }
-  h1 {
-    font-family: "Songti SC", SimSun, serif; font-size: 38px; margin: 10px 0 8px; font-weight: 600;
-    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-    display: inline-block;
-  }
-  h1 small { font-family: Arial, sans-serif; font-size: 16px; letter-spacing: .18em; margin-left: 14px; }
-  .sub { color: var(--muted); font-size: 14px; line-height: 1.75; max-width: 800px; }
+  h1 { font-size: 20px; margin: 12px 0 4px; font-weight: 600; color: var(--cream); }
+  h1 span { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.75; max-width: 780px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     padding: 22px; display: flex; flex-direction: column; gap: 14px;
   }
-  .card h2 { font-size: 16px; margin: 0; letter-spacing: .04em; }
+  .card h2 { font-size: 15px; margin: 0; letter-spacing: .04em; }
   .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-  .stage {
-    display: flex; align-items: center; justify-content: center; background: #0B0807;
-    border-radius: 14px; padding: 26px; min-height: 220px;
-  }
-  .stage img { width: 200px; height: 200px; display: block; }
-  .stage.light { background: #F5F1EC; }
+  .stage { border-radius: 14px; padding: 24px 20px; display: flex; align-items: center; justify-content: center; }
+  .stage.dark { background: #0B0807; }
+  .stage.light { background: #FBF2EC; }
+  .stage img { width: 100%; height: auto; display: block; }
+  .logos { display: flex; flex-direction: column; gap: 14px; }
   .sizes { display: flex; align-items: flex-end; gap: 22px; justify-content: center; flex-wrap: wrap; }
   .sizes figure { margin: 0; text-align: center; }
-  .sizes img { display: block; margin: 0 auto 8px; }
-  .sizes figcaption { color: var(--muted); font-size: 11px; letter-spacing: .1em; }
-  .wordmark { border-radius: 14px; padding: 14px 18px; }
-  .wordmark img { width: 100%; height: auto; display: block; }
-  .wordmark.dark-bg { background: #0B0807; }
-  .wordmark.light-bg { background: #FBF2EC; }
-  .icons { display: flex; gap: 24px; justify-content: center; align-items: flex-end; flex-wrap: wrap; }
+  .sizes figcaption { color: var(--muted); font-size: 11px; margin-top: 8px; letter-spacing: .1em; }
+  .icons { display: flex; gap: 26px; justify-content: center; align-items: flex-end; flex-wrap: wrap; }
   .icons figure { margin: 0; text-align: center; }
-  .icons figcaption { color: var(--muted); font-size: 11px; margin-top: 8px; letter-spacing: .08em; }
-  .icon-on-light, .icon-on-dark { padding: 18px; border-radius: 16px; }
-  .icon-on-light { background: #F5F1EC; }
-  .icon-on-dark { background: #0B0807; }
+  .icons figcaption { color: var(--muted); font-size: 11px; margin-top: 8px; }
+  .spec { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .spec th, .spec td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .spec th { color: #FF8FA8; font-weight: 500; width: 92px; }
+  .spec td { color: var(--muted); }
   .tokens { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
   .token { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .swatch { width: 24px; height: 24px; border-radius: 7px; border: 1px solid rgba(255,255,255,.14); }
-  .legend { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 22px; }
+  .grad-strip { height: 10px; border-radius: 999px; background: var(--grad); margin: 10px 0 14px; }
+  .legend { margin-top: 38px; border-top: 1px solid var(--line); padding-top: 22px; }
   .legend h3 { font-size: 14px; letter-spacing: .12em; margin: 0 0 10px; color: #FF8FA8; }
   .legend ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.95; }
-  .grad-strip { height: 10px; border-radius: 999px; background: var(--grad); margin: 6px 0 14px; }
-  .ice-strip { display: flex; gap: 0; height: 10px; border-radius: 999px; overflow: hidden; margin: 6px 0 14px; max-width: 420px; }
-  .ice-strip span { flex: 1; }
+  .mono { font-family: Consolas, monospace; color: var(--cream); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="kicker">Cupline · Logo v3.3</div>
-    <h1>杯线 <small>CUPLINE</small></h1>
-    <div class="grad-strip"></div>
-    <p class="sub">方向：<strong>量杯 + 酒</strong>。量杯里是 <strong>#FF4500 → #FFB6C1</strong> 渐变酒液，酒液里是<strong>错落堆叠的不规则冰块</strong>（浅蓝渐变、带白色棱面，最高点不超过液面）。刻度在杯壁内侧，图标按你的要求做<strong>白底</strong>。</p>
+    <div class="kicker">Cupline · Text Logo</div>
+    <div class="stage dark" style="padding:18px 20px;margin:14px 0 10px;">
+      <img src="cupline-wordmark.svg" alt="cupline" style="width:min(100%,420px)">
+    </div>
+    <h1>cupline <span>杯线 · 文字字标</span></h1>
+    <p class="sub">按你的要求，不再画插画 logo，品牌标就是纯文字 <span class="mono">cupline</span>（全小写）。深色底用橙粉渐变，浅色底用深墨；App 图标取首字母 <span class="mono">c</span>。</p>
   </header>
 
   <section class="grid">
     <article class="card">
-      <h2>A · 量杯 + 酒 + 冰块（主推）</h2>
-      <div class="stage"><img src="cupline-logo-a-beaker.svg" alt="A 量杯、渐变酒液与冰块"></div>
-      <p>锥形量杯 + 内嵌刻度 + 渐变酒液 + 错落堆叠的不规则冰块。冰块是浅蓝渐变（橙粉的对比色），四块旋转错落、带白色棱面，最高点也不超过液面，像照片里那种自然的冰。</p>
+      <h2>字标 · 三种底色</h2>
+      <div class="logos">
+        <div class="stage dark"><img src="cupline-wordmark.svg" alt="cupline 渐变字标"></div>
+        <div class="stage light"><img src="cupline-wordmark-ink.svg" alt="cupline 深墨字标"></div>
+        <div class="stage dark"><img src="cupline-wordmark-white.svg" alt="cupline 单色字标"></div>
+      </div>
+      <p>深色底优先用渐变版（品牌记忆点）；浅色底用深墨版保证对比；需要单色印刷/水印时用暖白版。</p>
       <div class="sizes">
-        <figure><img src="cupline-logo-a-beaker.svg" width="96" height="96" alt="96"><figcaption>96</figcaption></figure>
-        <figure><img src="cupline-logo-a-beaker.svg" width="48" height="48" alt="48"><figcaption>48</figcaption></figure>
-        <figure><img src="cupline-logo-a-beaker.svg" width="32" height="32" alt="32"><figcaption>32</figcaption></figure>
+        <figure><img src="cupline-wordmark.svg" width="240" alt="240"><figcaption>240</figcaption></figure>
+        <figure><img src="cupline-wordmark.svg" width="160" alt="160"><figcaption>160</figcaption></figure>
+        <figure><img src="cupline-wordmark.svg" width="96" alt="96"><figcaption>96</figcaption></figure>
       </div>
     </article>
 
     <article class="card">
-      <h2>App 图标（白底）</h2>
+      <h2>App 图标（文字衍生）</h2>
       <div class="icons">
         <figure>
-          <div class="icon-on-light"><img src="cupline-app-icon.svg" width="150" height="150" alt="白底图标"></div>
-          <figcaption>放在浅色桌面</figcaption>
+          <img src="cupline-icon.svg" width="132" height="132" alt="白底图标">
+          <figcaption>白底 + 渐变 c（主推）</figcaption>
         </figure>
         <figure>
-          <div class="icon-on-dark"><img src="cupline-app-icon.svg" width="150" height="150" alt="白底图标"></div>
-          <figcaption>放在深色桌面</figcaption>
+          <img src="cupline-icon-gradient.svg" width="132" height="132" alt="渐变底图标">
+          <figcaption>渐变底 + 白 c（备选）</figcaption>
         </figure>
       </div>
       <div class="sizes">
-        <figure><img src="cupline-app-icon.svg" width="96" height="96" alt="96"><figcaption>96</figcaption></figure>
-        <figure><img src="cupline-app-icon.svg" width="48" height="48" alt="48"><figcaption>48</figcaption></figure>
-        <figure><img src="cupline-app-icon.svg" width="32" height="32" alt="32"><figcaption>32</figcaption></figure>
-        <figure><img src="cupline-app-icon.svg" width="24" height="24" alt="24"><figcaption>24</figcaption></figure>
+        <figure><img src="cupline-icon.svg" width="96" height="96" alt="96"><figcaption>96</figcaption></figure>
+        <figure><img src="cupline-icon.svg" width="64" height="64" alt="64"><figcaption>64</figcaption></figure>
+        <figure><img src="cupline-icon.svg" width="48" height="48" alt="48"><figcaption>48</figcaption></figure>
+        <figure><img src="cupline-icon.svg" width="32" height="32" alt="32"><figcaption>32</figcaption></figure>
       </div>
-      <p>白底 + 深墨杯身 + 渐变酒液 + 浅蓝渐变冰块；刻度在杯内。白底图标在深色桌面上有清晰边界，在浅色桌面上靠一圈极浅描边收边。</p>
+      <p>字标首字母 <span class="mono">c</span> 继承同一套字体与渐变；白底版和深色 UI 更统一，渐变底版适合头图/分享卡。</p>
     </article>
 
     <article class="card">
-      <h2>字标（A + 杯线）</h2>
-      <div class="wordmark dark-bg"><img src="cupline-logo-c-wordmark.svg" alt="深底字标"></div>
-      <div class="wordmark light-bg"><img src="cupline-logo-c-wordmark-dark.svg" alt="浅底字标"></div>
-      <p>图形标同款（含冰块）+ 衬线"杯线" + 拉开字距的 CUPLINE + 渐变横线。深浅两版适配 GitHub 明暗主题。</p>
+      <h2>字标规格</h2>
+      <table class="spec">
+        <tr><th>文字</th><td>cupline（全小写，无空格/标点）</td></tr>
+        <tr><th>字体</th><td>Inter / Manrope / 思源黑体；回退 Segoe UI / Helvetica Neue / Arial</td></tr>
+        <tr><th>字重</th><td>600</td></tr>
+        <tr><th>字距</th><td>-0.02em</td></tr>
+        <tr><th>渐变</th><td>#FF4500 → #FF6B4A → #FFB6C1（左→右）</td></tr>
+        <tr><th>最小宽度</th><td>96 px（更小用字母 c 图标）</td></tr>
+        <tr><th>保护间距</th><td>字标高度 ×0.5</td></tr>
+        <tr><th>交付</th><td>最终转曲；导出 @1x/2x/3x PNG</td></tr>
+      </table>
     </article>
 
     <article class="card">
-      <h2>B · 库佩杯 + 杯线（备选）</h2>
-      <div class="stage"><img src="cupline-logo-b-coupe.svg" alt="B 库佩杯与杯线"></div>
-      <p>库佩杯 + 探出杯壁的液面线，最贴品牌名。没有用冰块，是更"安静"的备选；如果你更想要"量杯"的识别度，用 A。</p>
-      <div class="sizes">
-        <figure><img src="cupline-logo-b-coupe.svg" width="96" height="96" alt="96"><figcaption>96</figcaption></figure>
-        <figure><img src="cupline-logo-b-coupe.svg" width="48" height="48" alt="48"><figcaption>48</figcaption></figure>
-        <figure><img src="cupline-logo-b-coupe.svg" width="32" height="32" alt="32"><figcaption>32</figcaption></figure>
+      <h2>色板</h2>
+      <div class="tokens">
+        <div class="token"><span class="swatch" style="background:#FF4500"></span>#FF4500</div>
+        <div class="token"><span class="swatch" style="background:#FF6B4A"></span>#FF6B4A</div>
+        <div class="token"><span class="swatch" style="background:#FFB6C1"></span>#FFB6C1</div>
+        <div class="token"><span class="swatch" style="background:#FFF3EC"></span>#FFF3EC</div>
+        <div class="token"><span class="swatch" style="background:#2A1410"></span>#2A1410</div>
+        <div class="token"><span class="swatch" style="background:#120D0C"></span>#120D0C</div>
+        <div class="token"><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</div>
       </div>
+      <div class="grad-strip"></div>
+      <p>渐变只给字标、主按钮、进度条与插画，不铺正文背景。</p>
     </article>
   </section>
 
   <section class="legend">
-    <h3>色板与规范</h3>
-    <div class="tokens">
-      <div class="token"><span class="swatch" style="background:#FF4500"></span>#FF4500 渐变起点</div>
-      <div class="token"><span class="swatch" style="background:#FF6B4A"></span>#FF6B4A 过渡</div>
-      <div class="token"><span class="swatch" style="background:#FF8FA8"></span>#FF8FA8 过渡</div>
-      <div class="token"><span class="swatch" style="background:#FFB6C1"></span>#FFB6C1 渐变终点</div>
-      <div class="token"><span class="swatch" style="background:#DDF3FA"></span>#F7FDFF 冰块亮部</div>
-      <div class="token"><span class="swatch" style="background:#8FC0D2"></span>#B9DFEE 冰块暗部</div>
-      <div class="token"><span class="swatch" style="background:#FFF3EC"></span>#FFF3EC 暖白</div>
-      <div class="token"><span class="swatch" style="background:#2A1410"></span>#2A1410 深墨</div>
-      <div class="token"><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF 白底</div>
-    </div>
-    <div class="grad-strip" style="margin-top:16px"></div>
-    <div class="ice-strip">
-      <span style="background:#F7FDFF"></span><span style="background:#DFF4FB"></span><span style="background:#B9DFEE"></span>
-    </div>
-    <h3 style="margin-top:24px">选型建议</h3>
+    <h3>说明</h3>
     <ul>
-      <li><strong>主标</strong>：A（量杯 + 冰块）——"量"靠内嵌刻度，"酒"靠渐变，"冰"给出鸡尾酒场景；B 更安静，但缺少量杯识别度。</li>
-      <li><strong>图标</strong>：白底 + 深墨杯身 + 渐变酒液 + 浅蓝渐变冰；白底在浅色/深色桌面上都能立住。若以后做深色专用图标，把描边换成暖白即可。</li>
-      <li><strong>冰块</strong>：四块不规则圆角方块旋转错落，填充浅蓝渐变（#F7FDFF → #B9DFEE），带白色内棱；最高点不超过液面。不要排成网格，也不要让冰戳出液面。</li>
-      <li><strong>刻度</strong>：放在杯壁内侧（不再往外伸），不抢轮廓，也更像量杯本身的印刷刻度。</li>
-      <li><strong>渐变用法</strong>：只给酒液、主按钮、进度条、标题下划线；不要铺正文背景。</li>
-      <li><strong>字体</strong>：字标最终需把"杯线"转曲，或内置思源宋体子集（仅标题用字）。</li>
+      <li><strong>为什么不用图形标</strong>：按你的要求，品牌标收敛为文字 <span class="mono">cupline</span>；图标用首字母 <span class="mono">c</span>，整套资产只需要字体 + 一个渐变。</li>
+      <li><strong>字体风险</strong>：SVG 里的文字依赖系统字体，最终交付前要转曲（或内置字体子集），否则别人机器上字距会变。</li>
+      <li><strong>中文名</strong>：杯线作为产品中文名保留，但 logo 不再出现汉字，避免中英混排的比例问题。</li>
+      <li><strong>旧方案</strong>：量杯 + 冰的插画版归档在 <span class="mono">assets/logo/archive-v2/</span>，琥珀金版在 <span class="mono">archive-v1/</span>。</li>
+      <li><strong>可作为 favicon</strong>：直接裁 <span class="mono">c</span> 图标即可。</li>
     </ul>
   </section>
 </div>
