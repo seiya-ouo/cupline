@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.seiya.cupline.ui.CuplineRoot
 import dev.seiya.cupline.ui.theme.CuplineTheme
 
@@ -13,7 +15,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val container = (application as CuplineApp).container
         setContent {
-            CuplineTheme {
+            val themeMode by container.settingsRepository.themeMode
+                .collectAsStateWithLifecycle(initialValue = "dark")
+            CuplineTheme(mode = themeMode) {
                 CuplineRoot(container)
             }
         }

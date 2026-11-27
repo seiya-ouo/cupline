@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -20,12 +21,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.seiya.cupline.AppContainer
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,6 +37,11 @@ fun MeScreen(container: AppContainer) {
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val recipes by container.recipeRepository.observeRecipes()
         .collectAsStateWithLifecycle(initialValue = emptyList())
+    val unit by container.settingsRepository.defaultUnit
+        .collectAsStateWithLifecycle(initialValue = "ml")
+    val theme by container.settingsRepository.themeMode
+        .collectAsStateWithLifecycle(initialValue = "dark")
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -58,13 +66,48 @@ fun MeScreen(container: AppContainer) {
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("cupline", fontSize = 26.sp, fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        "cupline",
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                     Text("杯线 · Android 调酒配比", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
                         Stat("酒柜", "${inventory.size}")
                         Stat("配方", "${recipes.size}")
                         Stat("版本", "0.1.0")
+                    }
+                }
+            }
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("偏好", fontWeight = FontWeight.SemiBold)
+
+                    Text("默认单位", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = unit == "ml", onClick = {
+                            scope.launch { container.settingsRepository.setDefaultUnit("ml") }
+                        }, label = { Text("ml") })
+                        FilterChip(selected = unit == "oz", onClick = {
+                            scope.launch { container.settingsRepository.setDefaultUnit("oz") }
+                        }, label = { Text("oz") })
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+
+                    Text("主题", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("dark" to "深色", "light" to "浅色", "system" to "跟随系统")
+                            .forEach { (key, label) ->
+                                FilterChip(selected = theme == key, onClick = {
+                                    scope.launch { container.settingsRepository.setThemeMode(key) }
+                                }, label = { Text(label) })
+                            }
                     }
                 }
             }

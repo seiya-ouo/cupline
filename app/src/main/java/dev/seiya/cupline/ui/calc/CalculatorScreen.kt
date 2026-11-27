@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,8 @@ fun CalculatorScreen(container: AppContainer, recipeId: Long, onBack: () -> Unit
     var recipe by remember(recipeId) { mutableStateOf<RecipeEntity?>(null) }
     var items by remember(recipeId) { mutableStateOf<List<RecipeItemEntity>>(emptyList()) }
     var servings by remember { mutableDoubleStateOf(1.0) }
-    var useOz by remember { mutableStateOf(false) }
+    val defaultUnit by container.settingsRepository.defaultUnit.collectAsState(initial = "ml")
+    var useOz by remember(defaultUnit) { mutableStateOf(defaultUnit == "oz") }
     val clipboard = LocalClipboardManager.current
 
     LaunchedEffect(recipeId) {
