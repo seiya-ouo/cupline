@@ -175,21 +175,21 @@ fun AiScreen(
                 }
             }
             var cupText by remember(vm.cupMl) { mutableStateOf(vm.cupMl.toString()) }
+            OutlinedTextField(
+                value = cupText,
+                onValueChange = { input ->
+                    cupText = input.filter { it.isDigit() }.take(3)
+                    cupText.toIntOrNull()?.let { vm.updateCupMl(it) }
+                },
+                label = { Text("量杯容量 ml") },
+                singleLine = true,
+                modifier = Modifier.width(150.dp),
+            )
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedTextField(
-                    value = cupText,
-                    onValueChange = { input ->
-                        cupText = input.filter { it.isDigit() }.take(3)
-                        cupText.toIntOrNull()?.let { vm.updateCupMl(it) }
-                    },
-                    label = { Text("量杯容量 ml") },
-                    singleLine = true,
-                    modifier = Modifier.width(150.dp),
-                )
                 Text("刻度", fontSize = 12.sp)
                 listOf(10, 20, 25, 50).forEach { tick ->
                     FilterChip(
