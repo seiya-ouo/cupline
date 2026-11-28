@@ -218,4 +218,20 @@ class AiResponseParserTest {
         assertFalse(result.ok)
         assertTrue(result.errors.any { "不在材料库" in it })
     }
+
+    @Test
+    fun truncated_last_recipe_is_repaired() {
+        val full = payload(recipe("A"), recipe("B"), recipe("C"))
+        val cut = full.substring(0, full.length - 50)
+        val result = AiResponseParser.parse(cut, inventory, AiPrefs(count = 2))
+        assertTrue(result.ok)
+        assertEquals(2, result.candidates.size)
+    }
+
+    @Test
+    fun trailing_comma_is_tolerated() {
+        val body = payload(recipe(), recipe()).replace("}]}", ",}]}")
+        val result = AiResponseParser.parse(body, inventory, AiPrefs(count = 2))
+        assertTrue(result.ok)
+    }
 }

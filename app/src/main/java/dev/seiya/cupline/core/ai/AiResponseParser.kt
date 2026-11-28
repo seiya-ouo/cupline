@@ -36,8 +36,13 @@ object AiResponseParser {
         if (start < 0 || end <= start) return Result(errors = listOf("返回内容不是 JSON 对象"))
         val body = cleaned.substring(start, end + 1)
 
-        val root = runCatching { json.parseToJsonElement(body) as JsonObject }
-            .getOrElse { return Result(errors = listOf("JSON 解析失败：${it.message?.take(80)}")) }
+        val sanitized = runCatching {
+            body
+                .replace(Regex(",\\s*]"), "]")
+                .replace(Regex(",\\s*\\}"), "}")
+        }.getOrDefault(body)
+        val root = parseRoot(sanitized)
+            ?: return Result(errors = listOf("JSON 解析失败：返回内容不完整或格式错误"))
 
         val recipes = root["recipes"] as? JsonArray
             ?: return Result(errors = listOf("缺少 recipes 数组"))
@@ -45,10 +50,8 @@ object AiResponseParser {
         val errors = mutableListOf<String>()
         val candidates = mutableListOf<AiCandidate>()
 
-        if (recipes.size !in 2..3) {
-            if (prefs.count in 2..3 && recipes.size != prefs.count) {
-                errors += "候选数量应为 ${prefs.count} 个，实际 ${recipes.size} 个"
-            }
+        if (recipes.isEmpty()) {
+            errors += "没有解析到可用候选"
         }
 
         val purchaseLimit = if (prefs.onlyInventory) 0 else prefs.purchaseLimit
@@ -203,6 +206,65 @@ object AiResponseParser {
         }
 
         return Result(candidates = candidates, errors = errors.distinct())
+    }
+
+    private fun parseRoot(body: String): JsonObject? {
+        runCatching { json.parseToJsonElement(body) as JsonObject }.getOrNull()?.let { return it }
+        return repairRecipes(body)
+    }
+
+    /**
+     * 模型偶尔会截断最后一个对象或带尾逗号。这里按大括号配对提取每个完整 recipe，
+     * 丢弃残缺部分，包装成合法的 {"recipes":[...]} 再走校验。
+     */
+    private fun repairRecipes(body: String): JsonObject? {
+        val key = body.indexOf("\"recipes\"")
+        if (key < 0) return null
+        val start = body.indexOf('[', key)
+        if (start < 0) return null
+
+        val objects = mutableListOf<JsonObject>()
+        var depth = 0
+        var inString = false
+        var escaped = false
+        var objStart = -1
+
+        var i = start + 1
+        while (i < body.length) {
+            val c = body[i]
+            if (inString) {
+                when {
+                    escaped -> escaped = false
+                    c == '\\' -> escaped = true
+                    c == '"' -> inString = false
+                }
+                i++
+                continue
+            }
+            when (c) {
+                '"' -> inString = true
+                '{' -> {
+                    if (depth == 0) objStart = i
+                    depth++
+                }
+                '}' -> {
+                    if (depth > 0) {
+                        depth--
+                        if (depth == 0 && objStart >= 0) {
+                            runCatching {
+                                json.parseToJsonElement(body.substring(objStart, i + 1)) as JsonObject
+                            }.getOrNull()?.let { objects += it }
+                            objStart = -1
+                        }
+                    }
+                }
+                ']' -> if (depth == 0) break
+            }
+            i++
+        }
+
+        if (objects.isEmpty()) return null
+        return JsonObject(mapOf("recipes" to JsonArray(objects)))
     }
 
     fun stripFence(raw: String): String {
