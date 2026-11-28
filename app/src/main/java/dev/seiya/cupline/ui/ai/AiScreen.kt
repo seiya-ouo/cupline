@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -31,6 +33,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.core.ai.AiCandidate
+import dev.seiya.cupline.core.ai.AiCups
 import dev.seiya.cupline.core.ai.TASTE_KEYS
 import dev.seiya.cupline.core.ai.TASTE_LABELS
 import dev.seiya.cupline.data.local.RecipeEntity
@@ -157,6 +163,59 @@ fun AiScreen(
                 }
             }
 
+            SectionTitle("杯型与刻度")
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AiCups.presets.forEach { cup ->
+                    FilterChip(
+                        selected = vm.cupName == cup.name,
+                        onClick = { vm.updateCup(cup.name, cup.ml) },
+                        label = { Text("${cup.name} ${cup.ml}") },
+                    )
+                }
+            }
+            var cupText by remember(vm.cupMl) { mutableStateOf(vm.cupMl.toString()) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = cupText,
+                    onValueChange = { input ->
+                        cupText = input.filter { it.isDigit() }.take(3)
+                        cupText.toIntOrNull()?.let { vm.updateCupMl(it) }
+                    },
+                    label = { Text("杯量 ml") },
+                    singleLine = true,
+                    modifier = Modifier.width(130.dp),
+                )
+                Text("刻度间隔", fontSize = 13.sp)
+                listOf(10, 20, 25, 50).forEach { tick ->
+                    FilterChip(
+                        selected = vm.cupTickMl == tick,
+                        onClick = { vm.updateCupTick(tick) },
+                        label = { Text("$tick") },
+                    )
+                }
+            }
+
+            SectionTitle("过滤")
+            ChipRow("气泡", listOf("不限", "有气泡", "无气泡"), vm.carbonation) { vm.updateCarbonation(it) }
+            ChipRow("冰", listOf("不限", "加冰", "不加冰"), vm.ice) { vm.updateIce(it) }
+            ChipRow("长短", listOf("不限", "短饮", "长饮"), vm.length) { vm.updateLength(it) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("材料数", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
+                    modifier = Modifier.width(56.dp))
+                listOf(0 to "不限", 4 to "≤4 种", 6 to "≤6 种").forEach { (value, label) ->
+                    FilterChip(
+                        selected = vm.maxIngredients == value,
+                        onClick = { vm.updateMaxIngredients(value) },
+                        label = { Text(label) },
+                        modifier = Modifier.padding(end = 6.dp),
+                    )
+                }
+            }
+            ChipRow("甜度", listOf("不限", "低糖", "正常", "偏甜"), vm.sweetness) { vm.updateSweetness(it) }
+
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("仅用现有材料")
@@ -232,7 +291,7 @@ fun AiScreen(
             }
 
             vm.candidates.forEach { candidate ->
-                CandidateCard(candidate) { vm.save(candidate) }
+                CandidateCard(candidate, "${vm.cupMl} ml 杯 · 每 ${vm.cupTickMl} ml 一格") { vm.save(candidate) }
             }
 
             if (vm.candidates.isEmpty() && vm.fallback.isNotEmpty()) {
@@ -259,7 +318,34 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun CandidateCard(candidate: AiCandidate, onSave: () -> Unit) {
+private fun ChipRow(
+    label: String,
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 12.sp,
+            modifier = Modifier.width(56.dp),
+        )
+        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            options.forEach { option ->
+                FilterChip(
+                    selected = selected == option,
+                    onClick = { onSelect(option) },
+                    label = { Text(option) },
+                    modifier = Modifier.padding(end = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
@@ -310,6 +396,11 @@ private fun CandidateCard(candidate: AiCandidate, onSave: () -> Unit) {
                 ).joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
+            )
+            Text(
+                cupLabel,
+                color = MaterialTheme.colorScheme.secondary,
+                fontSize = 11.sp,
             )
             candidate.steps.forEachIndexed { index, step ->
                 Text("${index + 1}. $step", fontSize = 13.sp)

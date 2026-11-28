@@ -3,11 +3,14 @@ package dev.seiya.cupline.data.repo
 import dev.seiya.cupline.data.local.RecipeDao
 import dev.seiya.cupline.data.local.RecipeEntity
 import dev.seiya.cupline.data.local.RecipeItemEntity
+import dev.seiya.cupline.data.local.RecipeWithCount
 import kotlinx.coroutines.flow.Flow
 
 class RecipeRepository(private val dao: RecipeDao) {
 
     fun observeRecipes(): Flow<List<RecipeEntity>> = dao.observeRecipes()
+
+    fun observeRecipesWithCount(): Flow<List<RecipeWithCount>> = dao.observeRecipesWithCount()
 
     suspend fun getRecipe(id: Long): RecipeEntity? = dao.getRecipe(id)
 

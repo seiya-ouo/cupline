@@ -16,17 +16,17 @@ class SeedDataTest {
     fun ingredients_json_is_valid() {
         val text = File("src/main/assets/seed/ingredients.json").readText()
         val list = json.decodeFromString<List<SeedIngredient>>(text)
-        assertEquals(47, list.size)
+        assertEquals(231, list.size)
         assertTrue(list.all { it.name.isNotBlank() })
-        assertEquals(47, list.map { it.id }.distinct().size)
+        assertEquals(231, list.map { it.id }.distinct().size)
     }
 
     @Test
     fun recipes_json_has_30_valid_recipes() {
         val text = File("src/main/assets/seed/recipes.json").readText()
         val list = json.decodeFromString<List<SeedRecipe>>(text)
-        assertEquals(30, list.size)
-        assertEquals(30, list.map { it.seedKey }.distinct().size)
+        assertEquals(60, list.size)
+        assertEquals(60, list.map { it.seedKey }.distinct().size)
         list.forEach { recipe ->
             assertTrue("${recipe.seedKey} 没有材料", recipe.ingredients.isNotEmpty())
             assertTrue("${recipe.seedKey} 没有步骤", recipe.steps.isNotEmpty())

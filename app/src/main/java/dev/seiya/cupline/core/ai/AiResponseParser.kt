@@ -106,6 +106,33 @@ object AiResponseParser {
 
             if (ingredients.isEmpty()) errors += "$prefix 没有材料"
 
+            val methodDilution = when (method) {
+                "shake" -> 0.20
+                "stir" -> 0.15
+                "build" -> 0.10
+                "blend" -> 0.20
+                "shake_build" -> 0.15
+                "stir_build" -> 0.125
+                else -> 0.10
+            }
+            val liquidMl = ingredients.filter { it.role != "装饰" }.sumOf { ing ->
+                val amount = ing.amount ?: 0.0
+                when (ing.unit) {
+                    "part" -> amount * 30
+                    "dash" -> amount * 0.9
+                    "tsp", "barspoon" -> amount * 5
+                    else -> amount
+                }
+            }
+            val finalMl = liquidMl * (1 + methodDilution)
+            if (prefs.cupMl > 0 && finalMl > prefs.cupMl * 1.05) {
+                errors += "$prefix 成品 ${"%.0f".format(finalMl)} ml 超过杯量 ${prefs.cupMl} ml"
+            }
+            val nonGarnish = ingredients.count { it.role != "装饰" }
+            if (prefs.maxIngredients > 0 && nonGarnish > prefs.maxIngredients) {
+                errors += "$prefix 材料 $nonGarnish 种，超过上限 ${prefs.maxIngredients}"
+            }
+
             if (!name.isNullOrBlank() && ingredients.isNotEmpty()) {
                 candidates += AiCandidate(
                     name = name,

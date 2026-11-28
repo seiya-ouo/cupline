@@ -11,8 +11,10 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /**
- * 首次启动导入内置字典与 30 款配方。
- * M1 用 assets JSON 导入；后续可换成预置 Room DB（createFromAsset）。
+ * 内置字典与配方同步：
+ * - 首次启动全量导入；
+ * - 后续启动 upsert 字典（新增材料/别名立即生效），并按 seedKey 补齐新增配方；
+ * - 用户酒柜、自建/改过的配方不受影响。
  */
 class SeedImporter(
     private val context: Context,
@@ -21,8 +23,7 @@ class SeedImporter(
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     suspend fun importIfNeeded(): Boolean = withContext(Dispatchers.IO) {
-        if (db.barDao().dictCount() > 0) return@withContext false
-
+        val firstRun = db.barDao().dictCount() == 0
         val ingredients = readIngredients()
         val recipes = readRecipes()
 
@@ -37,17 +38,24 @@ class SeedImporter(
                 isBuiltin = true,
             )
         }
-        db.barDao().insertDict(dict)
+        db.barDao().upsertDict(dict)
 
         val byName = dict.associateBy { it.name }
         recipes.forEach { seed ->
+            val existing = db.recipeDao().getBySeedKey(seed.seedKey)
+            if (existing != null) {
+                if (existing.source != "classic") {
+                    db.recipeDao().updateRecipe(existing.copy(source = "classic"))
+                }
+                return@forEach
+            }
             val recipeId = db.recipeDao().insertRecipe(
                 RecipeEntity(
                     seedKey = seed.seedKey,
                     name = seed.name,
                     nameEn = seed.nameEn,
                     tagline = seed.tagline,
-                    source = "builtin",
+                    source = "classic",
                     method = seed.method.uppercase(),
                     glass = seed.glass,
                     ice = seed.ice,
@@ -72,7 +80,7 @@ class SeedImporter(
             }
             db.recipeDao().insertItems(items)
         }
-        true
+        firstRun || recipes.isNotEmpty()
     }
 
     private fun readIngredients(): List<SeedIngredient> {

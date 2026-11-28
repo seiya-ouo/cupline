@@ -23,6 +23,19 @@ class BarViewModel(private val repo: BarRepository) : ViewModel() {
         viewModelScope.launch { repo.setInStock(item.id, inStock) }
     }
 
+    fun update(item: InventoryItemEntity, name: String, category: String, abv: Double?, note: String?) {
+        viewModelScope.launch {
+            repo.updateItem(
+                item.copy(
+                    name = name.trim(),
+                    category = category,
+                    abv = abv,
+                    note = note?.trim()?.ifBlank { null },
+                ),
+            )
+        }
+    }
+
     fun delete(item: InventoryItemEntity) {
         viewModelScope.launch { repo.delete(item) }
     }

@@ -43,6 +43,22 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var count by androidx.compose.runtime.mutableIntStateOf(3)
         private set
+    var cupName by androidx.compose.runtime.mutableStateOf("高球杯")
+        private set
+    var cupMl by androidx.compose.runtime.mutableIntStateOf(300)
+        private set
+    var cupTickMl by androidx.compose.runtime.mutableIntStateOf(25)
+        private set
+    var carbonation by androidx.compose.runtime.mutableStateOf("不限")
+        private set
+    var ice by androidx.compose.runtime.mutableStateOf("不限")
+        private set
+    var length by androidx.compose.runtime.mutableStateOf("不限")
+        private set
+    var maxIngredients by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+    var sweetness by androidx.compose.runtime.mutableStateOf("不限")
+        private set
 
     var loading by androidx.compose.runtime.mutableStateOf(false)
         private set
@@ -80,6 +96,17 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     fun updateScene(value: String) { scene = value }
     fun updateOnlyInventory(value: Boolean) { onlyInventory = value }
     fun updateCount(value: Int) { count = value }
+    fun updateCup(name: String, ml: Int) {
+        cupName = name
+        cupMl = ml.coerceIn(80, 900)
+    }
+    fun updateCupMl(value: Int) { cupMl = value.coerceIn(80, 900) }
+    fun updateCupTick(value: Int) { cupTickMl = value.coerceIn(5, 100) }
+    fun updateCarbonation(value: String) { carbonation = value }
+    fun updateIce(value: String) { ice = value }
+    fun updateLength(value: String) { length = value }
+    fun updateMaxIngredients(value: Int) { maxIngredients = value }
+    fun updateSweetness(value: String) { sweetness = value }
     fun clearMessage() { error = null; savedMessage = null }
 
     fun generate() {
@@ -112,6 +139,14 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 scene = scene,
                 onlyInventory = onlyInventory,
                 count = count,
+                cupName = cupName,
+                cupMl = cupMl,
+                cupTickMl = cupTickMl,
+                carbonation = carbonation,
+                ice = ice,
+                length = length,
+                maxIngredients = maxIngredients,
+                sweetness = sweetness,
             )
             val payload = selectedItems.map { Triple(it.name, it.nameEn, it.abv) }
             val outcome = client.generate(config, prefs, payload)

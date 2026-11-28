@@ -1,350 +1,62 @@
 [
-  {
-    "seedKey": "negroni", "name": "尼格罗尼", "nameEn": "Negroni", "tagline": "1:1:1 的经典",
-    "method": "STIR", "glass": "古典杯", "ice": "大冰块", "garnish": "橙皮",
-    "tags": ["酒感强", "短饮"], "abv": 23,
-    "steps": ["古典杯放大冰块", "金酒、金巴利、甜味美思加冰搅拌 20 秒", "滤入杯中，挤橙皮油"],
-    "ingredients": [
-      {"name": "金酒", "amount": 30, "unit": "ml", "role": "基酒"},
-      {"name": "金巴利", "amount": 30, "unit": "ml", "role": "辅料"},
-      {"name": "甜味美思", "amount": 30, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "old-fashioned", "name": "古典", "nameEn": "Old Fashioned", "tagline": "威士忌的骨架",
-    "method": "STIR", "glass": "古典杯", "ice": "大冰块", "garnish": "橙皮",
-    "tags": ["酒感强", "短饮"], "abv": 30,
-    "steps": ["杯中放糖浆与苦精", "加冰块与波本，搅拌 20 秒", "挤橙皮油"],
-    "ingredients": [
-      {"name": "波本", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "糖浆", "amount": 7.5, "unit": "ml", "role": "辅料"},
-      {"name": "苦精", "amount": 2, "unit": "dash", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "manhattan", "name": "曼哈顿", "nameEn": "Manhattan", "tagline": "黑麦与味美思",
-    "method": "STIR", "glass": "鸡尾酒杯", "ice": "无", "garnish": "樱桃",
-    "tags": ["酒感强", "短饮"], "abv": 29,
-    "steps": ["材料加冰搅拌 20 秒", "滤入冰镇鸡尾酒杯", "放一颗樱桃"],
-    "ingredients": [
-      {"name": "黑麦威士忌", "amount": 50, "unit": "ml", "role": "基酒"},
-      {"name": "甜味美思", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "苦精", "amount": 1, "unit": "dash", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "dry-martini", "name": "干马天尼", "nameEn": "Dry Martini", "tagline": "越干越冷",
-    "method": "STIR", "glass": "马天尼杯", "ice": "无", "garnish": "柠檬皮",
-    "tags": ["酒感强", "短饮"], "abv": 32,
-    "steps": ["金酒与干味美思加冰搅拌 25 秒", "滤入冰镇杯", "喷柠檬皮油"],
-    "ingredients": [
-      {"name": "金酒", "amount": 60, "unit": "ml", "role": "基酒"},
-      {"name": "干味美思", "amount": 10, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "margarita", "name": "玛格丽特", "nameEn": "Margarita", "tagline": "酸、咸、烈",
-    "method": "SHAKE", "glass": "玛格丽特杯", "ice": "无", "garnish": "盐边",
-    "tags": ["酸甜", "短饮"], "abv": 23,
-    "steps": ["杯口做盐边", "材料加冰摇 12 秒", "滤入杯中"],
-    "ingredients": [
-      {"name": "龙舌兰", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "青柠汁", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "橙皮利口", "amount": 15, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "cosmopolitan", "name": "大都会", "nameEn": "Cosmopolitan", "tagline": "粉红酸甜",
-    "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "橙皮",
-    "tags": ["酸甜", "短饮"], "abv": 17,
-    "steps": ["材料加冰摇 12 秒", "双重过滤入杯", "喷橙皮油"],
-    "ingredients": [
-      {"name": "伏特加", "amount": 40, "unit": "ml", "role": "基酒"},
-      {"name": "橙皮利口", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "蔓越莓汁", "amount": 30, "unit": "ml", "role": "辅料"},
-      {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "mojito", "name": "莫吉托", "nameEn": "Mojito", "tagline": "薄荷清爽",
-    "method": "BUILD", "glass": "高球杯", "ice": "碎冰", "garnish": "薄荷",
-    "tags": ["清爽", "长饮"], "abv": 10,
-    "steps": ["薄荷与青柠轻压", "加糖浆、白朗姆与碎冰", "补苏打水，搅匀"],
-    "ingredients": [
-      {"name": "白朗姆", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "青柠汁", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "薄荷", "amount": null, "unit": null, "role": "装饰"},
-      {"name": "苏打水", "amount": 90, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "gin-tonic", "name": "金汤力", "nameEn": "Gin & Tonic", "tagline": "最简单也最考验",
-    "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "青柠角",
-    "tags": ["清爽", "长饮"], "abv": 10,
-    "steps": ["杯中装满冰", "倒金酒，补汤力水", "挤青柠角"],
-    "ingredients": [
-      {"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "汤力水", "amount": 120, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "whiskey-sour", "name": "威士忌酸", "nameEn": "Whiskey Sour", "tagline": "酸甜带奶盖",
-    "method": "SHAKE", "glass": "古典杯", "ice": "方冰", "garnish": "苦精滴",
-    "tags": ["酸甜", "短饮"], "abv": 15,
-    "steps": ["材料干摇 5 秒，加冰再摇 10 秒", "滤入放冰的古典杯", "表面滴苦精"],
-    "ingredients": [
-      {"name": "波本", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "柠檬汁", "amount": 22.5, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "蛋清", "amount": 15, "unit": "ml", "role": "辅料", "optional": true}
-    ]
-  },
-  {
-    "seedKey": "daiquiri", "name": "代基里", "nameEn": "Daiquiri", "tagline": "三种材料，无限细节",
-    "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "青柠",
-    "tags": ["酸甜", "短饮"], "abv": 19,
-    "steps": ["材料加冰摇 12 秒", "双重过滤入杯"],
-    "ingredients": [
-      {"name": "白朗姆", "amount": 50, "unit": "ml", "role": "基酒"},
-      {"name": "青柠汁", "amount": 25, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "sidecar", "name": "边车", "nameEn": "Sidecar", "tagline": "干邑的酸",
-    "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "糖边",
-    "tags": ["酸甜", "短饮"], "abv": 24,
-    "steps": ["杯口做糖边", "材料加冰摇 12 秒", "滤入杯中"],
-    "ingredients": [
-      {"name": "干邑", "amount": 50, "unit": "ml", "role": "基酒"},
-      {"name": "橙皮利口", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "white-russian", "name": "白色俄罗斯", "nameEn": "White Russian", "tagline": "咖啡与奶油",
-    "method": "BUILD", "glass": "古典杯", "ice": "方冰", "garnish": "无",
-    "tags": ["甜润", "短饮"], "abv": 23,
-    "steps": ["杯中放冰", "倒伏特加与咖啡利口", "沿吧勺铺淡奶油"],
-    "ingredients": [
-      {"name": "伏特加", "amount": 40, "unit": "ml", "role": "基酒"},
-      {"name": "咖啡利口", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "淡奶油", "amount": 20, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "black-russian", "name": "黑色俄罗斯", "nameEn": "Black Russian", "tagline": "深色、直接",
-    "method": "BUILD", "glass": "古典杯", "ice": "方冰", "garnish": "无",
-    "tags": ["甜润", "短饮"], "abv": 31,
-    "steps": ["杯中放冰", "倒伏特加与咖啡利口，搅匀"],
-    "ingredients": [
-      {"name": "伏特加", "amount": 50, "unit": "ml", "role": "基酒"},
-      {"name": "咖啡利口", "amount": 20, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "negroni-sbagliato", "name": "错版尼格罗尼", "nameEn": "Negroni Sbagliato", "tagline": "用起泡酒换掉金酒",
-    "method": "BUILD", "glass": "葡萄酒杯", "ice": "方冰", "garnish": "橙片",
-    "tags": ["微苦", "长饮"], "abv": 16,
-    "steps": ["杯中放冰", "倒金巴利与甜味美思", "补起泡酒，轻搅"],
-    "ingredients": [
-      {"name": "金巴利", "amount": 30, "unit": "ml", "role": "基酒"},
-      {"name": "甜味美思", "amount": 30, "unit": "ml", "role": "辅料"},
-      {"name": "起泡酒", "amount": 30, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "americano", "name": "美式", "nameEn": "Americano", "tagline": "低度开胃",
-    "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "橙片",
-    "tags": ["微苦", "长饮"], "abv": 9,
-    "steps": ["杯中放冰", "倒金巴利与甜味美思", "补苏打水"],
-    "ingredients": [
-      {"name": "金巴利", "amount": 30, "unit": "ml", "role": "基酒"},
-      {"name": "甜味美思", "amount": 30, "unit": "ml", "role": "辅料"},
-      {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "moscow-mule", "name": "莫斯科骡子", "nameEn": "Moscow Mule", "tagline": "姜味冲鼻",
-    "method": "BUILD", "glass": "铜杯", "ice": "满冰", "garnish": "青柠角",
-    "tags": ["清爽", "长饮"], "abv": 11,
-    "steps": ["铜杯装满冰", "倒伏特加与青柠汁", "补姜啤，搅匀"],
-    "ingredients": [
-      {"name": "伏特加", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "姜啤", "amount": 90, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "bloody-mary", "name": "血腥玛丽", "nameEn": "Bloody Mary", "tagline": "咸鲜醒酒",
-    "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "芹菜",
-    "tags": ["咸鲜", "长饮"], "abv": 11,
-    "steps": ["材料倒入摇壶", "在两个杯中来回滚动 3 次", "倒入装满冰的杯"],
-    "ingredients": [
-      {"name": "伏特加", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "番茄汁", "amount": 90, "unit": "ml", "role": "辅料"},
-      {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "辣酱", "amount": 2, "unit": "dash", "role": "辅料"},
-      {"name": "黑胡椒", "amount": null, "unit": null, "role": "装饰"}
-    ]
-  },
-  {
-    "seedKey": "long-island", "name": "长岛冰茶", "nameEn": "Long Island Iced Tea", "tagline": "四种基酒，一杯装",
-    "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "柠檬片",
-    "tags": ["酒感强", "长饮"], "abv": 20,
-    "steps": ["杯中放冰", "倒入所有酒与柠檬汁", "补可乐，轻搅"],
-    "ingredients": [
-      {"name": "伏特加", "amount": 15, "unit": "ml", "role": "基酒"},
-      {"name": "金酒", "amount": 15, "unit": "ml", "role": "基酒"},
-      {"name": "白朗姆", "amount": 15, "unit": "ml", "role": "基酒"},
-      {"name": "龙舌兰", "amount": 15, "unit": "ml", "role": "基酒"},
-      {"name": "橙皮利口", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "柠檬汁", "amount": 25, "unit": "ml", "role": "辅料"},
-      {"name": "可乐", "amount": 30, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "gin-fizz", "name": "金菲士", "nameEn": "Gin Fizz", "tagline": "泡沫与气泡",
-    "method": "SHAKE_BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "柠檬片",
-    "tags": ["清爽", "长饮"], "abv": 11,
-    "steps": ["金酒、柠檬汁、糖浆加冰摇 12 秒", "滤入高球杯，补苏打水"],
-    "ingredients": [
-      {"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "tom-collins", "name": "汤姆柯林斯", "nameEn": "Tom Collins", "tagline": "长饮版金酸",
-    "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "柠檬片",
-    "tags": ["清爽", "长饮"], "abv": 12,
-    "steps": ["杯中放冰", "倒金酒、柠檬汁、糖浆", "补苏打水，轻搅"],
-    "ingredients": [
-      {"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "between-the-sheets", "name": "之间", "nameEn": "Between the Sheets", "tagline": "朗姆与干邑",
-    "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "柠檬皮",
-    "tags": ["酒感强", "短饮"], "abv": 26,
-    "steps": ["材料加冰摇 12 秒", "滤入冰镇杯", "喷柠檬皮油"],
-    "ingredients": [
-      {"name": "白朗姆", "amount": 30, "unit": "ml", "role": "基酒"},
-      {"name": "干邑", "amount": 30, "unit": "ml", "role": "基酒"},
-      {"name": "橙皮利口", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "aperol-spritz", "name": "阿佩罗气泡", "nameEn": "Aperol Spritz", "tagline": "橙色开胃酒",
-    "method": "BUILD", "glass": "葡萄酒杯", "ice": "满冰", "garnish": "橙片",
-    "tags": ["微苦", "长饮"], "abv": 8,
-    "steps": ["杯中放冰", "倒阿佩罗与起泡酒", "补苏打水，轻搅"],
-    "ingredients": [
-      {"name": "阿佩罗", "amount": 60, "unit": "ml", "role": "基酒"},
-      {"name": "起泡酒", "amount": 90, "unit": "ml", "role": "辅料"},
-      {"name": "苏打水", "amount": 30, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "pisco-sour", "name": "皮斯科酸", "nameEn": "Pisco Sour", "tagline": "南美经典",
-    "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "苦精滴",
-    "tags": ["酸甜", "短饮"], "abv": 15,
-    "steps": ["材料干摇 5 秒，加冰再摇 10 秒", "滤入杯中", "滴苦精"],
-    "ingredients": [
-      {"name": "皮斯科", "amount": 50, "unit": "ml", "role": "基酒"},
-      {"name": "柠檬汁", "amount": 25, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "蛋清", "amount": 15, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "ramos-gin-fizz", "name": "拉莫斯金菲士", "nameEn": "Ramos Gin Fizz", "tagline": "摇到手臂酸",
-    "method": "SHAKE_BUILD", "glass": "高球杯", "ice": "无", "garnish": "橙花水",
-    "tags": ["清爽", "长饮"], "abv": 8,
-    "steps": ["除苏打外全部材料加冰，长时间摇至浓稠", "滤入高球杯", "补苏打水，让泡沫升起"],
-    "ingredients": [
-      {"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "淡奶油", "amount": 30, "unit": "ml", "role": "辅料"},
-      {"name": "蛋清", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "橙花水", "amount": 2, "unit": "dash", "role": "辅料"},
-      {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "french-75", "name": "法兰西 75", "nameEn": "French 75", "tagline": "香槟版金酸",
-    "method": "SHAKE_BUILD", "glass": "笛形杯", "ice": "无", "garnish": "柠檬皮",
-    "tags": ["清爽", "短饮"], "abv": 13,
-    "steps": ["金酒、柠檬汁、糖浆加冰摇 12 秒", "滤入笛形杯", "补起泡酒"],
-    "ingredients": [
-      {"name": "金酒", "amount": 30, "unit": "ml", "role": "基酒"},
-      {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "起泡酒", "amount": 60, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "bellini", "name": "贝利尼", "nameEn": "Bellini", "tagline": "桃泥与气泡",
-    "method": "BUILD", "glass": "笛形杯", "ice": "无", "garnish": "无",
-    "tags": ["甜润", "长饮"], "abv": 7,
-    "steps": ["桃泥倒入杯中", "缓慢补起泡酒，轻搅"],
-    "ingredients": [
-      {"name": "桃泥", "amount": 50, "unit": "ml", "role": "辅料"},
-      {"name": "起泡酒", "amount": 100, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "mimosa", "name": "含羞草", "nameEn": "Mimosa", "tagline": "早午餐标配",
-    "method": "BUILD", "glass": "笛形杯", "ice": "无", "garnish": "橙片",
-    "tags": ["清爽", "长饮"], "abv": 5,
-    "steps": ["橙汁倒入杯中", "补起泡酒，轻搅"],
-    "ingredients": [
-      {"name": "橙汁", "amount": 75, "unit": "ml", "role": "辅料"},
-      {"name": "起泡酒", "amount": 75, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "irish-coffee", "name": "爱尔兰咖啡", "nameEn": "Irish Coffee", "tagline": "热咖啡与奶油",
-    "method": "BUILD", "glass": "爱尔兰杯", "ice": "无", "garnish": "无",
-    "tags": ["热饮", "甜润"], "abv": 10,
-    "steps": ["杯中放糖与热咖啡，搅化", "倒爱尔兰威士忌", "沿吧勺铺淡奶油"],
-    "ingredients": [
-      {"name": "爱尔兰威士忌", "amount": 40, "unit": "ml", "role": "基酒"},
-      {"name": "咖啡", "amount": 90, "unit": "ml", "role": "辅料"},
-      {"name": "糖", "amount": 10, "unit": "ml", "role": "辅料"},
-      {"name": "淡奶油", "amount": 20, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "hot-toddy", "name": "热托迪", "nameEn": "Hot Toddy", "tagline": "热水、蜂蜜、威士忌",
-    "method": "BUILD", "glass": "马克杯", "ice": "无", "garnish": "柠檬片",
-    "tags": ["热饮", "甜润"], "abv": 10,
-    "steps": ["杯中放蜂蜜与柠檬汁", "倒威士忌与热水，搅匀"],
-    "ingredients": [
-      {"name": "苏格兰威士忌", "amount": 45, "unit": "ml", "role": "基酒"},
-      {"name": "蜂蜜", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"},
-      {"name": "热水", "amount": 90, "unit": "ml", "role": "辅料"}
-    ]
-  },
-  {
-    "seedKey": "espresso-martini", "name": "浓缩咖啡马天尼", "nameEn": "Espresso Martini", "tagline": "咖啡因加酒精",
-    "method": "SHAKE", "glass": "马天尼杯", "ice": "无", "garnish": "咖啡豆",
-    "tags": ["甜润", "短饮"], "abv": 17,
-    "steps": ["材料加冰用力摇 12 秒", "双重过滤入杯", "放三颗咖啡豆"],
-    "ingredients": [
-      {"name": "伏特加", "amount": 40, "unit": "ml", "role": "基酒"},
-      {"name": "咖啡利口", "amount": 20, "unit": "ml", "role": "辅料"},
-      {"name": "浓缩咖啡", "amount": 30, "unit": "ml", "role": "辅料"},
-      {"name": "糖浆", "amount": 10, "unit": "ml", "role": "辅料"}
-    ]
-  }
+  {"seedKey": "negroni", "name": "尼格罗尼", "nameEn": "Negroni", "tagline": "1:1:1 的经典", "method": "STIR", "glass": "古典杯", "ice": "大冰块", "garnish": "橙皮", "tags": ["酒感强", "短饮"], "abv": 23, "steps": ["古典杯放大冰块", "金酒、金巴利、甜味美思加冰搅拌 20 秒", "滤入杯中，挤橙皮油"], "ingredients": [{"name": "金酒", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "金巴利", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "甜味美思", "amount": 30, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "old-fashioned", "name": "古典", "nameEn": "Old Fashioned", "tagline": "威士忌的骨架", "method": "STIR", "glass": "古典杯", "ice": "大冰块", "garnish": "橙皮", "tags": ["酒感强", "短饮"], "abv": 30, "steps": ["杯中放糖浆与苦精", "加冰块与波本，搅拌 20 秒", "挤橙皮油"], "ingredients": [{"name": "波本", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "糖浆", "amount": 7.5, "unit": "ml", "role": "辅料"}, {"name": "苦精", "amount": 2, "unit": "dash", "role": "辅料"}]},
+  {"seedKey": "manhattan", "name": "曼哈顿", "nameEn": "Manhattan", "tagline": "黑麦与味美思", "method": "STIR", "glass": "鸡尾酒杯", "ice": "无", "garnish": "樱桃", "tags": ["酒感强", "短饮"], "abv": 29, "steps": ["材料加冰搅拌 20 秒", "滤入冰镇鸡尾酒杯", "放一颗樱桃"], "ingredients": [{"name": "黑麦威士忌", "amount": 50, "unit": "ml", "role": "基酒"}, {"name": "甜味美思", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "苦精", "amount": 1, "unit": "dash", "role": "辅料"}]},
+  {"seedKey": "dry-martini", "name": "干马天尼", "nameEn": "Dry Martini", "tagline": "越干越冷", "method": "STIR", "glass": "马天尼杯", "ice": "无", "garnish": "柠檬皮", "tags": ["酒感强", "短饮"], "abv": 32, "steps": ["金酒与干味美思加冰搅拌 25 秒", "滤入冰镇杯", "喷柠檬皮油"], "ingredients": [{"name": "金酒", "amount": 60, "unit": "ml", "role": "基酒"}, {"name": "干味美思", "amount": 10, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "margarita", "name": "玛格丽特", "nameEn": "Margarita", "tagline": "酸、咸、烈", "method": "SHAKE", "glass": "玛格丽特杯", "ice": "无", "garnish": "盐边", "tags": ["酸甜", "短饮"], "abv": 23, "steps": ["杯口做盐边", "材料加冰摇 12 秒", "滤入杯中"], "ingredients": [{"name": "龙舌兰", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "青柠汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "橙皮利口", "amount": 15, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "cosmopolitan", "name": "大都会", "nameEn": "Cosmopolitan", "tagline": "粉红酸甜", "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "橙皮", "tags": ["酸甜", "短饮"], "abv": 17, "steps": ["材料加冰摇 12 秒", "双重过滤入杯", "喷橙皮油"], "ingredients": [{"name": "伏特加", "amount": 40, "unit": "ml", "role": "基酒"}, {"name": "橙皮利口", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "蔓越莓汁", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "mojito", "name": "莫吉托", "nameEn": "Mojito", "tagline": "薄荷清爽", "method": "BUILD", "glass": "高球杯", "ice": "碎冰", "garnish": "薄荷", "tags": ["清爽", "长饮"], "abv": 10, "steps": ["薄荷与青柠轻压", "加糖浆、白朗姆与碎冰", "补苏打水，搅匀"], "ingredients": [{"name": "白朗姆", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "青柠汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "薄荷", "amount": null, "unit": null, "role": "装饰"}, {"name": "苏打水", "amount": 90, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "gin-tonic", "name": "金汤力", "nameEn": "Gin & Tonic", "tagline": "最简单也最考验", "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "青柠角", "tags": ["清爽", "长饮"], "abv": 10, "steps": ["杯中装满冰", "倒金酒，补汤力水", "挤青柠角"], "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "汤力水", "amount": 120, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "whiskey-sour", "name": "威士忌酸", "nameEn": "Whiskey Sour", "tagline": "酸甜带奶盖", "method": "SHAKE", "glass": "古典杯", "ice": "方冰", "garnish": "苦精滴", "tags": ["酸甜", "短饮"], "abv": 15, "steps": ["材料干摇 5 秒，加冰再摇 10 秒", "滤入放冰的古典杯", "表面滴苦精"], "ingredients": [{"name": "波本", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 22.5, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "蛋清", "amount": 15, "unit": "ml", "role": "辅料", "optional": true}]},
+  {"seedKey": "daiquiri", "name": "代基里", "nameEn": "Daiquiri", "tagline": "三种材料，无限细节", "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "青柠", "tags": ["酸甜", "短饮"], "abv": 19, "steps": ["材料加冰摇 12 秒", "双重过滤入杯", "用青柠片装饰，立即饮用"], "ingredients": [{"name": "白朗姆", "amount": 50, "unit": "ml", "role": "基酒"}, {"name": "青柠汁", "amount": 25, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "sidecar", "name": "边车", "nameEn": "Sidecar", "tagline": "干邑的酸", "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "糖边", "tags": ["酸甜", "短饮"], "abv": 24, "steps": ["杯口做糖边", "材料加冰摇 12 秒", "滤入杯中"], "ingredients": [{"name": "干邑", "amount": 50, "unit": "ml", "role": "基酒"}, {"name": "橙皮利口", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "white-russian", "name": "白色俄罗斯", "nameEn": "White Russian", "tagline": "咖啡与奶油", "method": "BUILD", "glass": "古典杯", "ice": "方冰", "garnish": "无", "tags": ["甜润", "短饮"], "abv": 23, "steps": ["杯中放冰", "倒伏特加与咖啡利口", "沿吧勺铺淡奶油"], "ingredients": [{"name": "伏特加", "amount": 40, "unit": "ml", "role": "基酒"}, {"name": "咖啡利口", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "淡奶油", "amount": 20, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "black-russian", "name": "黑色俄罗斯", "nameEn": "Black Russian", "tagline": "深色、直接", "method": "BUILD", "glass": "古典杯", "ice": "方冰", "garnish": "无", "tags": ["甜润", "短饮"], "abv": 31, "steps": ["杯中放冰", "倒伏特加与咖啡利口，搅匀", "用樱桃或橙皮装饰"], "ingredients": [{"name": "伏特加", "amount": 50, "unit": "ml", "role": "基酒"}, {"name": "咖啡利口", "amount": 20, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "negroni-sbagliato", "name": "错版尼格罗尼", "nameEn": "Negroni Sbagliato", "tagline": "用起泡酒换掉金酒", "method": "BUILD", "glass": "葡萄酒杯", "ice": "方冰", "garnish": "橙片", "tags": ["微苦", "长饮"], "abv": 16, "steps": ["杯中放冰", "倒金巴利与甜味美思", "补起泡酒，轻搅"], "ingredients": [{"name": "金巴利", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "甜味美思", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "起泡酒", "amount": 30, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "americano", "name": "美式", "nameEn": "Americano", "tagline": "低度开胃", "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "橙片", "tags": ["微苦", "长饮"], "abv": 9, "steps": ["杯中放冰", "倒金巴利与甜味美思", "补苏打水"], "ingredients": [{"name": "金巴利", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "甜味美思", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "moscow-mule", "name": "莫斯科骡子", "nameEn": "Moscow Mule", "tagline": "姜味冲鼻", "method": "BUILD", "glass": "铜杯", "ice": "满冰", "garnish": "青柠角", "tags": ["清爽", "长饮"], "abv": 11, "steps": ["铜杯装满冰", "倒伏特加与青柠汁", "补姜啤，搅匀"], "ingredients": [{"name": "伏特加", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "姜啤", "amount": 90, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "bloody-mary", "name": "血腥玛丽", "nameEn": "Bloody Mary", "tagline": "咸鲜醒酒", "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "芹菜", "tags": ["咸鲜", "长饮"], "abv": 11, "steps": ["材料倒入摇壶", "在两个杯中来回滚动 3 次", "倒入装满冰的杯"], "ingredients": [{"name": "伏特加", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "番茄汁", "amount": 90, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "辣酱", "amount": 2, "unit": "dash", "role": "辅料"}, {"name": "黑胡椒", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "long-island", "name": "长岛冰茶", "nameEn": "Long Island Iced Tea", "tagline": "四种基酒，一杯装", "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "柠檬片", "tags": ["酒感强", "长饮"], "abv": 20, "steps": ["杯中放冰", "倒入所有酒与柠檬汁", "补可乐，轻搅"], "ingredients": [{"name": "伏特加", "amount": 15, "unit": "ml", "role": "基酒"}, {"name": "金酒", "amount": 15, "unit": "ml", "role": "基酒"}, {"name": "白朗姆", "amount": 15, "unit": "ml", "role": "基酒"}, {"name": "龙舌兰", "amount": 15, "unit": "ml", "role": "基酒"}, {"name": "橙皮利口", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 25, "unit": "ml", "role": "辅料"}, {"name": "可乐", "amount": 30, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "gin-fizz", "name": "金菲士", "nameEn": "Gin Fizz", "tagline": "泡沫与气泡", "method": "SHAKE_BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "柠檬片", "tags": ["清爽", "长饮"], "abv": 11, "steps": ["金酒、柠檬汁、糖浆加冰摇 12 秒", "滤入高球杯，补苏打水", "用柠檬片装饰，趁气泡充足饮用"], "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "tom-collins", "name": "汤姆柯林斯", "nameEn": "Tom Collins", "tagline": "长饮版金酸", "method": "BUILD", "glass": "高球杯", "ice": "满冰", "garnish": "柠檬片", "tags": ["清爽", "长饮"], "abv": 12, "steps": ["杯中放冰", "倒金酒、柠檬汁、糖浆", "补苏打水，轻搅"], "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "between-the-sheets", "name": "之间", "nameEn": "Between the Sheets", "tagline": "朗姆与干邑", "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "柠檬皮", "tags": ["酒感强", "短饮"], "abv": 26, "steps": ["材料加冰摇 12 秒", "滤入冰镇杯", "喷柠檬皮油"], "ingredients": [{"name": "白朗姆", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "干邑", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "橙皮利口", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "aperol-spritz", "name": "阿佩罗气泡", "nameEn": "Aperol Spritz", "tagline": "橙色开胃酒", "method": "BUILD", "glass": "葡萄酒杯", "ice": "满冰", "garnish": "橙片", "tags": ["微苦", "长饮"], "abv": 8, "steps": ["杯中放冰", "倒阿佩罗与起泡酒", "补苏打水，轻搅"], "ingredients": [{"name": "阿佩罗", "amount": 60, "unit": "ml", "role": "基酒"}, {"name": "起泡酒", "amount": 90, "unit": "ml", "role": "辅料"}, {"name": "苏打水", "amount": 30, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "pisco-sour", "name": "皮斯科酸", "nameEn": "Pisco Sour", "tagline": "南美经典", "method": "SHAKE", "glass": "鸡尾酒杯", "ice": "无", "garnish": "苦精滴", "tags": ["酸甜", "短饮"], "abv": 15, "steps": ["材料干摇 5 秒，加冰再摇 10 秒", "滤入杯中", "滴苦精"], "ingredients": [{"name": "皮斯科", "amount": 50, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 25, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "蛋清", "amount": 15, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "ramos-gin-fizz", "name": "拉莫斯金菲士", "nameEn": "Ramos Gin Fizz", "tagline": "摇到手臂酸", "method": "SHAKE_BUILD", "glass": "高球杯", "ice": "无", "garnish": "橙花水", "tags": ["清爽", "长饮"], "abv": 8, "steps": ["除苏打外全部材料加冰，长时间摇至浓稠", "滤入高球杯", "补苏打水，让泡沫升起"], "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "淡奶油", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "蛋清", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "橙花水", "amount": 2, "unit": "dash", "role": "辅料"}, {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "french-75", "name": "法兰西 75", "nameEn": "French 75", "tagline": "香槟版金酸", "method": "SHAKE_BUILD", "glass": "笛形杯", "ice": "无", "garnish": "柠檬皮", "tags": ["清爽", "短饮"], "abv": 13, "steps": ["金酒、柠檬汁、糖浆加冰摇 12 秒", "滤入笛形杯", "补起泡酒"], "ingredients": [{"name": "金酒", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "起泡酒", "amount": 60, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "bellini", "name": "贝利尼", "nameEn": "Bellini", "tagline": "桃泥与气泡", "method": "BUILD", "glass": "笛形杯", "ice": "无", "garnish": "无", "tags": ["甜润", "长饮"], "abv": 7, "steps": ["桃泥倒入杯中", "缓慢补起泡酒，轻搅", "用桃片装饰，冰镇饮用"], "ingredients": [{"name": "桃泥", "amount": 50, "unit": "ml", "role": "辅料"}, {"name": "起泡酒", "amount": 100, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "mimosa", "name": "含羞草", "nameEn": "Mimosa", "tagline": "早午餐标配", "method": "BUILD", "glass": "笛形杯", "ice": "无", "garnish": "橙片", "tags": ["清爽", "长饮"], "abv": 5, "steps": ["橙汁倒入杯中", "补起泡酒，轻搅", "用橙片装饰，适合早午餐"], "ingredients": [{"name": "橙汁", "amount": 75, "unit": "ml", "role": "辅料"}, {"name": "起泡酒", "amount": 75, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "irish-coffee", "name": "爱尔兰咖啡", "nameEn": "Irish Coffee", "tagline": "热咖啡与奶油", "method": "BUILD", "glass": "爱尔兰杯", "ice": "无", "garnish": "无", "tags": ["热饮", "甜润"], "abv": 10, "steps": ["杯中放糖与热咖啡，搅化", "倒爱尔兰威士忌", "沿吧勺铺淡奶油"], "ingredients": [{"name": "爱尔兰威士忌", "amount": 40, "unit": "ml", "role": "基酒"}, {"name": "咖啡", "amount": 90, "unit": "ml", "role": "辅料"}, {"name": "糖", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "淡奶油", "amount": 20, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "hot-toddy", "name": "热托迪", "nameEn": "Hot Toddy", "tagline": "热水、蜂蜜、威士忌", "method": "BUILD", "glass": "马克杯", "ice": "无", "garnish": "柠檬片", "tags": ["热饮", "甜润"], "abv": 10, "steps": ["杯中放蜂蜜与柠檬汁", "倒威士忌与热水，搅匀", "放一根肉桂棒，趁热饮用"], "ingredients": [{"name": "苏格兰威士忌", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "蜂蜜", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "热水", "amount": 90, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "espresso-martini", "name": "浓缩咖啡马天尼", "nameEn": "Espresso Martini", "tagline": "咖啡因加酒精", "method": "SHAKE", "glass": "马天尼杯", "ice": "无", "garnish": "咖啡豆", "tags": ["甜润", "短饮"], "abv": 17, "steps": ["材料加冰用力摇 12 秒", "双重过滤入杯", "放三颗咖啡豆"], "ingredients": [{"name": "伏特加", "amount": 40, "unit": "ml", "role": "基酒"}, {"name": "咖啡利口", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "浓缩咖啡", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 10, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "mai-tai", "name": "迈泰", "nameEn": "Mai Tai", "tagline": "朗姆与杏仁", "method": "shake", "glass": "古典杯", "ice": "碎冰", "garnish": "薄荷", "tags": ["中等", "短饮", "果味", "酒感强"], "abv": 20, "steps": ["摇壶加冰，倒两种朗姆、橙皮利口、杏仁糖浆", "再加青柠汁，用力摇 12 秒至结霜", "滤入装满碎冰的古典杯", "薄荷拍香后插入杯口"], "why": "朗姆配杏仁糖浆与青柠，酸甜里带坚果香，提基风格的入门款。", "ingredients": [{"name": "白朗姆", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "金朗姆", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "橙皮利口", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "杏仁糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "薄荷", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "pina-colada", "name": "椰林飘香", "nameEn": "Piña Colada", "tagline": "椰子与菠萝", "method": "blend", "glass": "飓风杯", "ice": "碎冰", "garnish": "菠萝片", "tags": ["简单", "长饮", "奶味", "果味"], "abv": 9, "steps": ["液体材料全部倒入搅拌机", "加一勺碎冰，高速搅打 20 秒", "倒入飓风杯，插菠萝片"], "why": "椰子奶油与菠萝汁托住朗姆，奶感厚实，一杯就是热带假期。", "ingredients": [{"name": "白朗姆", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "椰子奶油", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "菠萝汁", "amount": 90, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "菠萝片", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "paloma", "name": "帕洛玛", "nameEn": "Paloma", "tagline": "西柚气泡", "method": "build", "glass": "高球杯", "ice": "满冰", "garnish": "西柚片", "tags": ["简单", "长饮", "清爽", "果味"], "abv": 9, "steps": ["杯口抹青柠汁，蘸一圈细盐", "杯中装满冰", "倒龙舌兰、西柚汁、青柠汁与糖浆，搅匀", "补满苏打水，放西柚片"], "why": "西柚的微苦压住龙舌兰的燥，盐边让酸甜更立体，清爽好入口。", "ingredients": [{"name": "龙舌兰", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "西柚汁", "amount": 60, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "苏打水", "amount": 60, "unit": "ml", "role": "辅料"}, {"name": "西柚片", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "dark-n-stormy", "name": "黑暗风暴", "nameEn": "Dark 'n' Stormy", "tagline": "黑朗姆加姜", "method": "build", "glass": "高球杯", "ice": "满冰", "garnish": "青柠角", "tags": ["简单", "长饮", "辛辣", "清爽"], "abv": 9, "steps": ["杯中装满冰", "倒黑朗姆与青柠汁，轻搅", "沿杯壁补满姜啤", "挤青柠角后放入杯中"], "why": "黑朗姆的糖蜜味与姜啤的辛辣互相提亮，简单却极耐喝。", "ingredients": [{"name": "黑朗姆", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "姜啤", "amount": 120, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "青柠角", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "caipirinha", "name": "卡皮里尼亚", "nameEn": "Caipirinha", "tagline": "巴西甘蔗酒", "method": "build", "glass": "古典杯", "ice": "碎冰", "garnish": "青柠角", "tags": ["简单", "短饮", "清爽", "酸甜"], "abv": 31, "steps": ["青柠切块放入古典杯，撒糖", "用捣棒轻压出汁，勿压碎白瓤", "倒卡莎萨，加满碎冰搅匀"], "why": "卡莎萨的甘蔗香配青柠与糖，轻压出皮油，酸得干净利落。", "ingredients": [{"name": "卡莎萨", "amount": 60, "unit": "ml", "role": "基酒"}, {"name": "糖", "amount": 2, "unit": "tsp", "role": "辅料"}, {"name": "青柠角", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "sazerac", "name": "萨泽拉克", "nameEn": "Sazerac", "tagline": "苦艾涮杯", "method": "stir", "glass": "古典杯", "ice": "无", "garnish": "柠檬皮", "tags": ["复杂", "短饮", "酒感强", "香气突出"], "abv": 34, "steps": ["古典杯倒苦艾酒，转匀涮壁后倒掉", "调酒杯放糖与佩肖苦精，压化", "加黑麦威士忌与冰，搅拌 20 秒", "滤入杯中，喷柠檬皮油"], "why": "苦艾只涮杯不入口，佩肖苦精带来茴香与樱桃，古典鸡尾酒的原点。", "ingredients": [{"name": "黑麦威士忌", "amount": 60, "unit": "ml", "role": "基酒"}, {"name": "苦艾酒", "amount": 5, "unit": "ml", "role": "辅料"}, {"name": "糖", "amount": 1, "unit": "tsp", "role": "辅料"}, {"name": "佩肖苦精", "amount": 2, "unit": "dash", "role": "辅料"}, {"name": "柠檬皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "boulevardier", "name": "花花公子", "nameEn": "Boulevardier", "tagline": "波本版尼格罗尼", "method": "stir", "glass": "古典杯", "ice": "大冰块", "garnish": "橙皮", "tags": ["简单", "短饮", "苦涩", "酒感强"], "abv": 25, "steps": ["古典杯放大冰块", "波本、金巴利、甜味美思加冰搅拌 20 秒", "滤入杯中，挤橙皮油"], "why": "把尼格罗尼的金酒换成波本，多了焦糖与香草，苦甜更厚。", "ingredients": [{"name": "波本", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "金巴利", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "甜味美思", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "橙皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "gimlet", "name": "吉姆雷特", "nameEn": "Gimlet", "tagline": "青柠与金酒", "method": "stir", "glass": "鸡尾酒杯", "ice": "无", "garnish": "青柠皮", "tags": ["简单", "短饮", "酸甜", "清爽"], "abv": 22, "steps": ["金酒、青柠汁、糖浆加冰搅拌 20 秒", "滤入冰镇鸡尾酒杯", "喷青柠皮油"], "why": "金酒与青柠的直线组合，糖浆只负责收边，干净利落。", "ingredients": [{"name": "金酒", "amount": 60, "unit": "ml", "role": "基酒"}, {"name": "青柠汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "青柠皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "bees-knees", "name": "蜂之膝", "nameEn": "Bee's Knees", "tagline": "蜂蜜替糖", "method": "shake", "glass": "鸡尾酒杯", "ice": "无", "garnish": "柠檬皮", "tags": ["中等", "短饮", "酸甜", "香气突出"], "abv": 18, "steps": ["金酒、蜂蜜糖浆、柠檬汁加冰摇 12 秒", "双重过滤入冰镇杯", "喷柠檬皮油"], "why": "蜂蜜替糖浆，裹住金酒的杜松味，酸度明亮又不腻。", "ingredients": [{"name": "金酒", "amount": 50, "unit": "ml", "role": "基酒"}, {"name": "蜂蜜糖浆", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "柠檬皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "penicillin", "name": "盘尼西林", "nameEn": "Penicillin", "tagline": "烟熏姜蜜", "method": "shake_build", "glass": "古典杯", "ice": "方冰", "garnish": "姜片", "tags": ["中等", "短饮", "酸甜", "辛辣"], "abv": 19, "steps": ["威士忌、蜂蜜糖浆、柠檬汁、姜糖浆加冰摇 12 秒", "滤入放方冰的古典杯", "沿吧勺浮一层泥煤单一麦芽", "放姜片，轻嗅烟熏"], "why": "姜与蜂蜜先暖喉，泥煤威士忌浮层补上烟熏，层次从甜到烈。", "ingredients": [{"name": "苏格兰威士忌", "amount": 50, "unit": "ml", "role": "基酒"}, {"name": "蜂蜜糖浆", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "姜糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "单一麦芽威士忌", "amount": 10, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "jungle-bird", "name": "丛林鸟", "nameEn": "Jungle Bird", "tagline": "苦与菠萝", "method": "shake", "glass": "古典杯", "ice": "方冰", "garnish": "菠萝片", "tags": ["中等", "短饮", "苦涩", "果味"], "abv": 14, "steps": ["黑朗姆、金巴利、菠萝汁、青柠汁、糖浆加冰摇 12 秒", "滤入放冰的古典杯", "插菠萝片"], "why": "金巴利的苦与菠萝汁的甜互相拉扯，黑朗姆在尾段收住。", "ingredients": [{"name": "黑朗姆", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "金巴利", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "菠萝汁", "amount": 45, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "菠萝片", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "clover-club", "name": "三叶草俱乐部", "nameEn": "Clover Club", "tagline": "粉色泡沫", "method": "shake", "glass": "鸡尾酒杯", "ice": "无", "garnish": "树莓", "tags": ["中等", "短饮", "酸甜", "果味"], "abv": 14, "steps": ["金酒、柠檬汁、两种糖浆、蛋清干摇 5 秒", "加冰再摇 10 秒至泡沫绵密", "双重过滤入冰镇鸡尾酒杯", "表面点一颗树莓"], "why": "蛋清打出绒感，树莓糖浆给酸味染上粉红与果香。", "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "树莓糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "蛋清", "amount": 15, "unit": "ml", "role": "辅料", "optional": true}]},
+  {"seedKey": "last-word", "name": "临别一语", "nameEn": "Last Word", "tagline": "四等份", "method": "shake", "glass": "鸡尾酒杯", "ice": "无", "garnish": "樱桃", "tags": ["中等", "短饮", "酸甜", "香气突出"], "abv": 25, "steps": ["四种材料等份倒入摇壶", "加冰摇 12 秒", "双重过滤入冰镇杯", "放一颗樱桃"], "why": "四等份的酸甜苦香同时到位，绿查特的草本味是主角。", "ingredients": [{"name": "金酒", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "查特绿", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "樱桃利口", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "樱桃", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "aviation", "name": "航空", "nameEn": "Aviation", "tagline": "淡紫花香", "method": "shake", "glass": "鸡尾酒杯", "ice": "无", "garnish": "樱桃", "tags": ["复杂", "短饮", "酸甜", "香气突出"], "abv": 22, "steps": ["金酒、柠檬汁、樱桃利口、紫罗兰利口加冰摇 12 秒", "双重过滤入冰镇杯", "放樱桃，酒液应呈淡紫"], "why": "紫罗兰利口带来花香与淡紫色，樱桃利口补上圆润的甜。", "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "樱桃利口", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "紫罗兰利口", "amount": 5, "unit": "ml", "role": "辅料"}, {"name": "樱桃", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "tequila-sunrise", "name": "龙舌兰日出", "nameEn": "Tequila Sunrise", "tagline": "日出渐变", "method": "build", "glass": "高球杯", "ice": "满冰", "garnish": "橙片", "tags": ["简单", "长饮", "果味", "甜润"], "abv": 11, "steps": ["杯中装满冰", "倒龙舌兰、橙汁与青柠汁，搅匀", "沿杯壁缓倒石榴糖浆，不搅", "放橙片"], "why": "石榴糖浆沉底不搅，橙汁与龙舌兰从淡到浓，视觉先赢一半。", "ingredients": [{"name": "龙舌兰", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "橙汁", "amount": 90, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "石榴糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "橙片", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "cuba-libre", "name": "自由古巴", "nameEn": "Cuba Libre", "tagline": "朗姆加可乐", "method": "build", "glass": "高球杯", "ice": "满冰", "garnish": "青柠角", "tags": ["简单", "长饮", "清爽", "甜润"], "abv": 9, "steps": ["杯中装满冰", "倒白朗姆与青柠汁", "补满可乐，轻搅", "挤青柠角入杯"], "why": "可乐的焦糖与青柠把朗姆包住，是最容易复刻的长饮。", "ingredients": [{"name": "白朗姆", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "可乐", "amount": 120, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "青柠角", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "mint-julep", "name": "薄荷朱丽普", "nameEn": "Mint Julep", "tagline": "碎冰与薄荷", "method": "build", "glass": "银杯", "ice": "碎冰", "garnish": "薄荷", "tags": ["中等", "短饮", "酒感强", "清爽"], "abv": 31, "steps": ["杯中放糖与少量水，搅化", "放入薄荷轻压出香", "加满碎冰，倒波本", "搅拌至杯壁结霜，插薄荷"], "why": "碎冰与薄荷把波本稀释到顺口，糖只需一点，以冷冽为主。", "ingredients": [{"name": "波本", "amount": 60, "unit": "ml", "role": "基酒"}, {"name": "糖", "amount": 2, "unit": "tsp", "role": "辅料"}, {"name": "薄荷", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "singapore-sling", "name": "新加坡司令", "nameEn": "Singapore Sling", "tagline": "热带长饮", "method": "shake_build", "glass": "高球杯", "ice": "满冰", "garnish": "菠萝片", "tags": ["复杂", "长饮", "果味", "甜润"], "abv": 9, "steps": ["金酒、樱桃利口、菠萝汁、青柠汁、石榴糖浆加冰摇 12 秒", "滤入装满冰的高球杯", "补苏打水，滴苦精", "放菠萝片"], "why": "菠萝与樱桃利口堆出果香，苏打拉住甜度，长饮里的复杂款。", "ingredients": [{"name": "金酒", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "樱桃利口", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "菠萝汁", "amount": 60, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "石榴糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "苏打水", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "苦精", "amount": 1, "unit": "dash", "role": "辅料"}]},
+  {"seedKey": "zombie", "name": "僵尸", "nameEn": "Zombie", "tagline": "果汁刺客", "method": "shake", "glass": "飓风杯", "ice": "碎冰", "garnish": "薄荷", "tags": ["复杂", "长饮", "酒感强", "果味"], "abv": 17, "steps": ["两种朗姆、青柠汁、西柚汁、两种糖浆加冰摇 12 秒", "滤入装碎冰的飓风杯", "滴苦精，插薄荷"], "why": "两种朗姆被果汁包裹，入口像果汁，后劲留在杯底。", "ingredients": [{"name": "白朗姆", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "黑朗姆", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "青柠汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "西柚汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "肉桂糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "石榴糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "苦精", "amount": 2, "unit": "dash", "role": "辅料"}]},
+  {"seedKey": "hurricane", "name": "飓风", "nameEn": "Hurricane", "tagline": "百香果冰沙", "method": "blend", "glass": "飓风杯", "ice": "碎冰", "garnish": "橙片", "tags": ["中等", "长饮", "果味", "酸甜"], "abv": 12, "steps": ["全部液体材料倒入搅拌机", "加碎冰搅打 15 秒", "倒入飓风杯，放橙片"], "why": "百香果的酸香撑起整杯，搅打出的冰沙口感最适合夏天。", "ingredients": [{"name": "白朗姆", "amount": 40, "unit": "ml", "role": "基酒"}, {"name": "黑朗姆", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "百香果汁", "amount": 60, "unit": "ml", "role": "辅料"}, {"name": "橙汁", "amount": 40, "unit": "ml", "role": "辅料"}, {"name": "石榴糖浆", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "橙片", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "blue-hawaii", "name": "蓝色夏威夷", "nameEn": "Blue Hawaii", "tagline": "蓝色海岸", "method": "blend", "glass": "飓风杯", "ice": "碎冰", "garnish": "菠萝片", "tags": ["中等", "长饮", "果味", "甜润"], "abv": 13, "steps": ["液体材料与碎冰一起入搅拌机", "高速搅打 20 秒至冰沙状", "倒入飓风杯，插菠萝片"], "why": "蓝橙只负责颜色，椰子奶油与菠萝汁决定味道，甜而清。", "ingredients": [{"name": "伏特加", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "白朗姆", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "蓝橙利口", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "菠萝汁", "amount": 60, "unit": "ml", "role": "辅料"}, {"name": "椰子奶油", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "青柠汁", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "菠萝片", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "paper-plane", "name": "纸飞机", "nameEn": "Paper Plane", "tagline": "苦甜四等份", "method": "shake", "glass": "鸡尾酒杯", "ice": "无", "garnish": "无", "tags": ["中等", "短饮", "苦涩", "酒感强"], "abv": 17, "steps": ["四种材料等量倒入摇壶", "加冰摇 12 秒", "双重过滤入冰镇杯"], "why": "波本、阿佩罗、阿玛罗三方苦甜对冲，柠檬收尾，现代经典。", "ingredients": [{"name": "波本", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "阿佩罗", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "阿玛罗", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 30, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "gold-rush", "name": "淘金热", "nameEn": "Gold Rush", "tagline": "蜂蜜波本", "method": "shake", "glass": "古典杯", "ice": "方冰", "garnish": "柠檬皮", "tags": ["简单", "短饮", "酸甜", "香气突出"], "abv": 18, "steps": ["波本、蜂蜜糖浆、柠檬汁加冰摇 12 秒", "滤入放方冰的古典杯", "挤柠檬皮油"], "why": "蜂蜜与柠檬把波本变柔和，冰镇后甜感收敛，越喝越顺。", "ingredients": [{"name": "波本", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "蜂蜜糖浆", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "柠檬皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "bramble", "name": "黑莓", "nameEn": "Bramble", "tagline": "黑莓纹路", "method": "shake_build", "glass": "古典杯", "ice": "碎冰", "garnish": "黑莓", "tags": ["中等", "短饮", "酸甜", "果味"], "abv": 19, "steps": ["金酒、柠檬汁、糖浆加冰摇 12 秒", "滤入装满碎冰的古典杯", "缓倒黑加仑利口，形成红色纹路"], "why": "深色利口沿杯壁下沉，酸甜中透出浆果香，层次分明。", "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "糖浆", "amount": 15, "unit": "ml", "role": "辅料"}, {"name": "黑加仑利口", "amount": 15, "unit": "ml", "role": "辅料"}]},
+  {"seedKey": "vieux-carre", "name": "老广场", "nameEn": "Vieux Carré", "tagline": "新奥尔良", "method": "stir", "glass": "古典杯", "ice": "大冰块", "garnish": "橙皮", "tags": ["复杂", "短饮", "酒感强", "香气突出"], "abv": 30, "steps": ["黑麦、干邑、甜味美思、本笃会加冰搅拌 20 秒", "加苦精再搅 5 秒", "滤入放冰的古典杯", "挤橙皮油"], "why": "干邑与黑麦双基酒，本笃会添草本甜，新奥尔良的味道。", "ingredients": [{"name": "黑麦威士忌", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "干邑", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "甜味美思", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "本笃会", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "苦精", "amount": 2, "unit": "dash", "role": "辅料"}, {"name": "橙皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "corpse-reviver-2", "name": "复活者二号", "nameEn": "Corpse Reviver #2", "tagline": "苦艾涮杯的酸", "method": "shake", "glass": "鸡尾酒杯", "ice": "无", "garnish": "橙皮", "tags": ["中等", "短饮", "酸甜", "香气突出"], "abv": 18, "steps": ["金酒、橙皮利口、白味美思、柠檬汁加冰摇 12 秒", "杯中先涮一层苦艾酒", "双重过滤入杯，喷橙皮油"], "why": "四等份酸甜配苦艾涮杯，清爽里藏着一丝茴香。", "ingredients": [{"name": "金酒", "amount": 30, "unit": "ml", "role": "基酒"}, {"name": "橙皮利口", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "白味美思", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "苦艾酒", "amount": 1, "unit": "dash", "role": "辅料"}, {"name": "橙皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "hanky-panky", "name": "汉基帕基", "nameEn": "Hanky Panky", "tagline": "菲奈特一点点", "method": "stir", "glass": "鸡尾酒杯", "ice": "无", "garnish": "橙皮", "tags": ["中等", "短饮", "苦涩", "酒感强"], "abv": 25, "steps": ["金酒、甜味美思、菲奈特加冰搅拌 20 秒", "滤入冰镇鸡尾酒杯", "挤橙皮油"], "why": "菲奈特只放一点，苦味和草本香就把甜味美思拉出深度。", "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "甜味美思", "amount": 45, "unit": "ml", "role": "辅料"}, {"name": "菲奈特", "amount": 7.5, "unit": "ml", "role": "辅料"}, {"name": "橙皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "martinez", "name": "马丁内斯", "nameEn": "Martinez", "tagline": "曼哈顿前身", "method": "stir", "glass": "鸡尾酒杯", "ice": "无", "garnish": "柠檬皮", "tags": ["中等", "短饮", "甜润", "酒感强"], "abv": 24, "steps": ["全部材料加冰搅拌 20 秒", "滤入冰镇鸡尾酒杯", "放柠檬皮"], "why": "曼哈顿的前身，金酒更显甜润，樱桃利口补上果香。", "ingredients": [{"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒"}, {"name": "甜味美思", "amount": 45, "unit": "ml", "role": "辅料"}, {"name": "樱桃利口", "amount": 10, "unit": "ml", "role": "辅料"}, {"name": "苦精", "amount": 1, "unit": "dash", "role": "辅料"}, {"name": "柠檬皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "white-lady", "name": "白色佳人", "nameEn": "White Lady", "tagline": "丝滑酸甜", "method": "shake", "glass": "鸡尾酒杯", "ice": "无", "garnish": "柠檬皮", "tags": ["中等", "短饮", "酸甜", "清爽"], "abv": 19, "steps": ["材料干摇 5 秒，加冰再摇 10 秒", "双重过滤入冰镇杯", "喷柠檬皮油"], "why": "金酒、橙皮利口、柠檬的三角结构，蛋清让口感变丝滑。", "ingredients": [{"name": "金酒", "amount": 40, "unit": "ml", "role": "基酒"}, {"name": "橙皮利口", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "柠檬汁", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "蛋清", "amount": 15, "unit": "ml", "role": "辅料", "optional": true}, {"name": "柠檬皮", "amount": null, "unit": null, "role": "装饰"}]},
+  {"seedKey": "brandy-alexander", "name": "白兰地亚历山大", "nameEn": "Brandy Alexander", "tagline": "甜点一杯", "method": "shake", "glass": "鸡尾酒杯", "ice": "无", "garnish": "肉豆蔻", "tags": ["简单", "短饮", "奶味", "甜润"], "abv": 18, "steps": ["干邑、可可利口、淡奶油加冰摇 12 秒", "双重过滤入冰镇杯", "表面刨少许肉豆蔻"], "why": "可可与奶油把干邑包成甜点，餐后一杯刚好。", "ingredients": [{"name": "干邑", "amount": 40, "unit": "ml", "role": "基酒"}, {"name": "可可利口", "amount": 20, "unit": "ml", "role": "辅料"}, {"name": "淡奶油", "amount": 30, "unit": "ml", "role": "辅料"}, {"name": "肉豆蔻", "amount": null, "unit": null, "role": "装饰"}]}
 ]

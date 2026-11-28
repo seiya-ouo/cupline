@@ -23,7 +23,11 @@ object AiPrompts {
            不加气泡时不得出现汽水类。
         5. 优先给出经典鸡尾酒或其合理变体；不要发明无法执行的技法。
         6. 风味自评 1–5 分（甜、酸、苦、酒感、香气），五维齐全。
-        7. 输出字段严格按下面约定，不要数组外层多余字段。
+        7. 成品体积（含摇/搅稀释）必须 ≤ cup.capacity_ml，并尽量接近 85–100%；
+           按 cup.tick_ml 的刻度线设计，steps 至少有一条写"倒至 XXX ml 刻度线"。
+        8. 遵守 filters：carbonation（有气泡/无气泡）、ice、length（短饮/长饮）、
+           max_ingredients（0=不限，否则非装饰材料数不得超过）、sweetness（低糖/正常/偏甜）。
+        9. 输出字段严格按下面约定，不要数组外层多余字段。
 
         字段约定:
         {
@@ -67,9 +71,23 @@ object AiPrompts {
             put("only_inventory", prefs.onlyInventory)
             put("count", prefs.count)
         }
+        val cupJson = buildJsonObject {
+            put("name", prefs.cupName)
+            put("capacity_ml", prefs.cupMl)
+            put("tick_ml", prefs.cupTickMl)
+        }
+        val filtersJson = buildJsonObject {
+            put("carbonation", prefs.carbonation)
+            put("ice", prefs.ice)
+            put("length", prefs.length)
+            put("max_ingredients", prefs.maxIngredients)
+            put("sweetness", prefs.sweetness)
+        }
         return buildJsonObject {
             put("inventory", inventoryJson)
             put("preferences", prefsJson)
+            put("cup", cupJson)
+            put("filters", filtersJson)
             put("count", prefs.count)
         }.toString()
     }

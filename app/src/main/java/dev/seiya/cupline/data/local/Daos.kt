@@ -2,6 +2,7 @@ package dev.seiya.cupline.data.local
 
 import androidx.room.Dao
 import androidx.room.Delete
+import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -41,6 +42,9 @@ interface BarDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertDict(items: List<IngredientDictEntity>)
 
+    @Upsert
+    suspend fun upsertDict(items: List<IngredientDictEntity>)
+
     @Query("SELECT * FROM inventory_item WHERE dictId = :dictId LIMIT 1")
     suspend fun findByDictId(dictId: Long): InventoryItemEntity?
 }
@@ -49,6 +53,12 @@ interface BarDao {
 interface RecipeDao {
     @Query("SELECT * FROM recipe WHERE hidden = 0 ORDER BY favorite DESC, name")
     fun observeRecipes(): Flow<List<RecipeEntity>>
+
+    @Query(
+        "SELECT r.*, (SELECT COUNT(*) FROM recipe_item i WHERE i.recipeId = r.id AND i.role != '装饰') AS ingredientCount " +
+            "FROM recipe r WHERE r.hidden = 0 ORDER BY r.favorite DESC, r.name",
+    )
+    fun observeRecipesWithCount(): Flow<List<RecipeWithCount>>
 
     @Query("SELECT * FROM recipe WHERE id = :id")
     suspend fun getRecipe(id: Long): RecipeEntity?
@@ -83,3 +93,8 @@ interface RecipeDao {
     @Query("SELECT COUNT(*) FROM recipe_item WHERE ingredientId = :ingredientId")
     suspend fun usageCount(ingredientId: Long): Int
 }
+
+data class RecipeWithCount(
+    @Embedded val recipe: RecipeEntity,
+    val ingredientCount: Int,
+)

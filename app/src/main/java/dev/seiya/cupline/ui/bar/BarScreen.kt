@@ -1,26 +1,27 @@
 package dev.seiya.cupline.ui.bar
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +50,9 @@ import androidx.navigation.NavController
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.data.local.IngredientDictEntity
 import dev.seiya.cupline.data.local.InventoryItemEntity
+import dev.seiya.cupline.ui.util.IngredientCategories
+import dev.seiya.cupline.ui.util.IngredientSearch
+import dev.seiya.cupline.ui.util.JsonFields
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +61,7 @@ fun BarScreen(container: AppContainer, nav: NavController) {
     val items by vm.items.collectAsStateWithLifecycle()
     val dict by vm.dict.collectAsStateWithLifecycle()
     var showAdd by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<InventoryItemEntity?>(null) }
 
     Scaffold(
         topBar = {
@@ -86,7 +91,9 @@ fun BarScreen(container: AppContainer, nav: NavController) {
             val grouped = items.groupBy { it.category }
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 96.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 16.dp, top = 4.dp, end = 16.dp, bottom = 96.dp,
+                ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 grouped.forEach { (category, list) ->
@@ -103,6 +110,7 @@ fun BarScreen(container: AppContainer, nav: NavController) {
                         InventoryRow(
                             item = item,
                             onToggle = { vm.toggleStock(item, it) },
+                            onEdit = { editing = item },
                             onDelete = { vm.delete(item) },
                         )
                     }
@@ -119,15 +127,28 @@ fun BarScreen(container: AppContainer, nav: NavController) {
             onCreate = { name, category, abv -> vm.addCustom(name, category, abv); showAdd = false },
         )
     }
+
+    editing?.let { item ->
+        EditIngredientDialog(
+            item = item,
+            onDismiss = { editing = null },
+            onSave = { name, category, abv, note ->
+                vm.update(item, name, category, abv, note)
+                editing = null
+            },
+        )
+    }
 }
 
 @Composable
 private fun InventoryRow(
     item: InventoryItemEntity,
     onToggle: (Boolean) -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Card(
+        onClick = onEdit,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
@@ -145,11 +166,14 @@ private fun InventoryRow(
                 val sub = buildString {
                     append(item.category)
                     item.abv?.let { append(" · ${it.toInt()}%") }
+                    item.note?.let { append(" · $it") }
                 }
                 Text(
                     text = sub,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Switch(checked = item.inStock, onCheckedChange = onToggle)
@@ -173,36 +197,30 @@ private fun AddIngredientDialog(
     onCreate: (String, String, Double?) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf<String?>(null) }
     var custom by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("基酒") }
+    var categoryInput by remember { mutableStateOf("其他") }
     var abv by remember { mutableStateOf("") }
 
-    val categoryOrder = remember {
-        listOf("基酒", "利口酒", "葡萄酒·味美思", "苦精", "果汁", "糖浆", "气泡·苏打", "乳制品·蛋", "香料·装饰", "其他")
-            .withIndex().associate { it.value to it.index }
-    }
     val common = remember {
         listOf(
             "金酒", "伏特加", "白朗姆", "龙舌兰", "波本", "黑麦威士忌", "干邑",
-            "金巴利", "甜味美思", "干味美思", "青柠汁", "柠檬汁", "糖浆", "苏打水", "汤力水", "蛋清", "薄荷", "橙皮",
+            "金巴利", "甜味美思", "干味美思", "青柠汁", "柠檬汁", "糖浆", "苏打水", "汤力水",
+            "苹果汁", "橙汁", "白桃味气泡水", "姜汁汽水", "蛋清", "薄荷", "橙皮",
         ).withIndex().associate { it.value to it.index }
     }
-    val ordered = remember(dict, categoryOrder, common) {
+    val ordered = remember(dict, common) {
         dict.sortedWith(
             compareBy(
-                { categoryOrder[it.category] ?: 99 },
+                { IngredientCategories.indexOf(it.category) },
                 { common[it.name] ?: 999 },
                 { it.name },
             ),
         )
     }
-    val filtered = remember(query, ordered) {
-        if (query.isBlank()) ordered.take(24)
-        else ordered.filter {
-            it.name.contains(query, ignoreCase = true) ||
-                it.nameEn?.contains(query, ignoreCase = true) == true
-        }.take(24)
+    val filtered = remember(query, category, ordered) {
+        IngredientSearch.filter(ordered, query, category).take(60)
     }
 
     AlertDialog(
@@ -214,16 +232,36 @@ private fun AddIngredientDialog(
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        label = { Text("搜索：金酒 / Gin / 青柠…") },
+                        label = { Text("搜索：苹果汁 / 白桃气泡水 / Gin…") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    LazyColumn(modifier = Modifier.height(280.dp)) {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        FilterChip(
+                            selected = category == null,
+                            onClick = { category = null },
+                            label = { Text("全部") },
+                        )
+                        IngredientCategories.order.forEach { c ->
+                            FilterChip(
+                                selected = category == c,
+                                onClick = { category = if (category == c) null else c },
+                                label = { Text(c) },
+                            )
+                        }
+                    }
+                    Text(
+                        "${filtered.size} 种匹配 · 共 ${dict.size} 种内置材料",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.sp,
+                    )
+                    LazyColumn(modifier = Modifier.height(300.dp)) {
                         items(filtered, key = { it.id }) { d ->
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(Modifier.weight(1f)) {
@@ -237,6 +275,23 @@ private fun AddIngredientDialog(
                                 TextButton(onClick = { onPick(d) }) { Text("加入") }
                             }
                         }
+                        if (filtered.isEmpty()) {
+                            item {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        if (query.isBlank()) "这个分类下没有材料。" else "没有匹配「$query」。",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 13.sp,
+                                    )
+                                    if (query.isNotBlank()) {
+                                        Button(onClick = {
+                                            name = query.trim()
+                                            custom = true
+                                        }) { Text("创建「$query」") }
+                                    }
+                                }
+                            }
+                        }
                     }
                 } else {
                     OutlinedTextField(
@@ -247,12 +302,24 @@ private fun AddIngredientDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
-                        value = category,
-                        onValueChange = { category = it },
-                        label = { Text("类别（基酒/利口酒/果汁…）") },
+                        value = categoryInput,
+                        onValueChange = { categoryInput = it },
+                        label = { Text("类别") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        IngredientCategories.order.forEach { c ->
+                            FilterChip(
+                                selected = categoryInput == c,
+                                onClick = { categoryInput = c },
+                                label = { Text(c) },
+                            )
+                        }
+                    }
                     OutlinedTextField(
                         value = abv,
                         onValueChange = { abv = it.filter { c -> c.isDigit() || c == '.' } },
@@ -266,11 +333,16 @@ private fun AddIngredientDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    if (custom) onCreate(name, category, abv.toDoubleOrNull())
-                    else custom = true
+                    if (custom) {
+                        onCreate(name, categoryInput, abv.toDoubleOrNull())
+                    } else {
+                        name = query.trim()
+                        categoryInput = category ?: "其他"
+                        custom = true
+                    }
                 },
                 enabled = !custom || name.isNotBlank(),
-            ) { Text(if (custom) "创建" else "自定义") }
+            ) { Text(if (custom) "创建并加入" else "自定义") }
         },
         dismissButton = {
             Row {
@@ -280,5 +352,73 @@ private fun AddIngredientDialog(
                 TextButton(onClick = onDismiss) { Text("关闭") }
             }
         },
+    )
+}
+
+@Composable
+private fun EditIngredientDialog(
+    item: InventoryItemEntity,
+    onDismiss: () -> Unit,
+    onSave: (String, String, Double?, String?) -> Unit,
+) {
+    var name by remember(item.id) { mutableStateOf(item.name) }
+    var category by remember(item.id) { mutableStateOf(item.category) }
+    var abv by remember(item.id) { mutableStateOf(item.abv?.toString().orEmpty()) }
+    var note by remember(item.id) { mutableStateOf(item.note.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("编辑材料") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("名称") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = category,
+                    onValueChange = { category = it },
+                    label = { Text("类别") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    IngredientCategories.order.forEach { c ->
+                        FilterChip(
+                            selected = category == c,
+                            onClick = { category = c },
+                            label = { Text(c) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = abv,
+                    onValueChange = { abv = it.filter { c -> c.isDigit() || c == '.' } },
+                    label = { Text("酒精度 %（可空）") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("备注/品牌（可空）") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(name, category, abv.toDoubleOrNull(), note) },
+                enabled = name.isNotBlank(),
+            ) { Text("保存") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )
 }

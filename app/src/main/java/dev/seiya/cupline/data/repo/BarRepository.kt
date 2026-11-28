@@ -37,6 +37,8 @@ class BarRepository(private val dao: BarDao) {
         )
     }
 
+    suspend fun updateItem(item: InventoryItemEntity) = dao.upsertItem(item)
+
     suspend fun setInStock(id: Long, inStock: Boolean) = dao.setInStock(id, inStock)
 
     suspend fun delete(item: InventoryItemEntity) = dao.deleteItem(item)

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -121,6 +122,29 @@ fun RecipeDetailScreen(
                     AssistChip(onClick = {}, label = { Text("约 ${it.toInt()}%") })
                 }
             }
+            val tags = JsonFields.stringList(current.tags)
+            if (tags.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    tags.forEach { tag ->
+                        AssistChip(onClick = {}, label = { Text(tag, fontSize = 11.sp) })
+                    }
+                }
+            }
+
+            Text(
+                text = "${items.count { it.role != "装饰" }} 种材料 · " +
+                    when {
+                        items.count { it.role != "装饰" } <= 3 -> "简单"
+                        items.count { it.role != "装饰" } <= 5 -> "中等"
+                        else -> "复杂"
+                    },
+                color = MaterialTheme.colorScheme.secondary,
+                fontSize = 12.sp,
+            )
+
             Text("配比", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

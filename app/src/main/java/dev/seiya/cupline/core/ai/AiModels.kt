@@ -15,7 +15,30 @@ data class AiPrefs(
     val onlyInventory: Boolean = true,
     val exclude: List<String> = emptyList(),
     val count: Int = 3,
+    val cupName: String = "高球杯",
+    val cupMl: Int = 300,
+    val cupTickMl: Int = 25,
+    val carbonation: String = "不限",
+    val ice: String = "不限",
+    val length: String = "不限",
+    val maxIngredients: Int = 0,
+    val sweetness: String = "不限",
 )
+
+data class AiCup(val name: String, val ml: Int)
+
+object AiCups {
+    val presets = listOf(
+        AiCup("高球杯", 300),
+        AiCup("柯林杯", 350),
+        AiCup("洛克杯", 300),
+        AiCup("马天尼杯", 150),
+        AiCup("玛格丽特杯", 200),
+        AiCup("飓风杯", 450),
+        AiCup("香槟杯", 200),
+        AiCup("咖啡杯", 250),
+    )
+}
 
 data class AiIngredient(
     val name: String,

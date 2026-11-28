@@ -13,8 +13,8 @@ Android 调酒配比 App：**酒柜驱动** + **自带 API Key 的 AI 配方推�
 
 ## 是什么
 
-- **酒柜**：维护你实际拥有的基酒 / 利口酒 / 辅料，按类别分组、有货/缺货
-- **配方库**：30 款经典 + 自建，搜索、筛选、收藏
+- **酒柜**：231 种内置材料（基酒 / 利口酒 / 果汁 / 糖浆 / 气泡水 / 装饰…），别名搜索、分类筛选、添加/编辑/有货开关
+- **配方库**：60 款经典 + 自建，按口感 / 酒精度 / 复杂度 / 做法 / 来源筛选，搜索、收藏
 - **配比计算器**：按份数缩放，ml / oz / 份换算，含稀释与 ABV，一键复制配比
 - **AI 调酒师**（M2）：勾选手头材料 + 口味偏好，返回 2–3 杯结构化配方，一键存为配方
 - **全本地**：无账号、无云同步、无广告；AI 直连你自己配置的服务商（默认 DeepSeek），Key 只存本机
@@ -26,6 +26,11 @@ Android 调酒配比 App：**酒柜驱动** + **自带 API Key 的 AI 配方推�
   <img src="docs/screenshots/recipes.png" width="180" alt="配方库">
   <img src="docs/screenshots/detail.png" width="180" alt="配方详情">
   <img src="docs/screenshots/calculator.png" width="180" alt="配比计算">
+</p>
+
+<p>
+  <img src="docs/screenshots/materials.png" width="280" alt="材料搜索">
+  <img src="docs/screenshots/filters.png" width="280" alt="配方筛选">
 </p>
 
 <p>
@@ -75,7 +80,7 @@ AI 页右上角齿轮 → 选预设（DeepSeek / OpenAI / Kimi / 智谱 / 硅基
 
 ## 路线图
 
-- ✅ **M1** 工程骨架、酒柜、配方库（30 款种子 + 新建/编辑）、计算器、设置（单位/主题）
+- ✅ **M1** 工程骨架、酒柜、配方库（60 款种子 + 新建/编辑 + 筛选）、计算器、设置（单位/主题）
 - ✅ **M2** AI 配置、生成、JSON 校验、本地推荐兜底（待真实 Key 验收）
 - **M3** 分享、备份、空态与首启打磨
 - **M4** 真机测试、签名、GitHub Release
