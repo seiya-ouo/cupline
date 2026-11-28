@@ -497,7 +497,7 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
                 fontSize = 12.sp,
             )
             Text(
-                text = "成品约 ${"%.0f".format(totalMl)} ml · $complexity · $lengthLabel · $temperature",
+                text = "成品约 ${"%.0f".format(totalMl)} ml · $lengthLabel · $temperature",
                 color = MaterialTheme.colorScheme.secondary,
                 fontSize = 11.sp,
             )
