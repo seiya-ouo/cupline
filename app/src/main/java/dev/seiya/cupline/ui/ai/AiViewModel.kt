@@ -31,46 +31,65 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     val inventory = container.barRepository.observeInventory()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    var selected by androidx.compose.runtime.mutableStateOf<Set<Long>>(emptySet())
+    // 材料（事实）
+    var selected by mutableStateOf<Set<Long>>(emptySet())
         private set
-    var taste by androidx.compose.runtime.mutableStateOf(setOf("清爽"))
+    var onlyInventory by mutableStateOf(true)
         private set
-    var strength by androidx.compose.runtime.mutableStateOf("中")
+    var purchaseLimit by mutableIntStateOf(0)
         private set
-    var scene by androidx.compose.runtime.mutableStateOf("独饮")
-        private set
-    var onlyInventory by androidx.compose.runtime.mutableStateOf(true)
-        private set
-    var count by androidx.compose.runtime.mutableIntStateOf(3)
-        private set
-    var cupName by androidx.compose.runtime.mutableStateOf("高球杯")
-        private set
-    var cupMl by androidx.compose.runtime.mutableIntStateOf(300)
-        private set
-    var cupTickMl by androidx.compose.runtime.mutableIntStateOf(25)
-        private set
-    var carbonation by androidx.compose.runtime.mutableStateOf("不限")
-        private set
-    var ice by androidx.compose.runtime.mutableStateOf("不限")
-        private set
-    var length by androidx.compose.runtime.mutableStateOf("不限")
-        private set
-    var maxIngredients by androidx.compose.runtime.mutableIntStateOf(0)
-        private set
-    var sweetness by androidx.compose.runtime.mutableStateOf("不限")
+    var exclude by mutableStateOf<Set<String>>(emptySet())
         private set
 
-    var loading by androidx.compose.runtime.mutableStateOf(false)
+    // 硬约束
+    var alcoholCap by mutableIntStateOf(100)
         private set
-    var error by androidx.compose.runtime.mutableStateOf<String?>(null)
+    var temperature by mutableStateOf("不限")
         private set
-    var candidates by androidx.compose.runtime.mutableStateOf<List<AiCandidate>>(emptyList())
+    var tools by mutableStateOf(setOf("摇壶", "料理机"))
         private set
-    var fallback by androidx.compose.runtime.mutableStateOf<List<Pair<RecipeEntity, Double>>>(emptyList())
+    var maxIngredients by mutableIntStateOf(0)
         private set
-    var savedMessage by androidx.compose.runtime.mutableStateOf<String?>(null)
+    var cupName by mutableStateOf("高球杯")
         private set
-    var hasKey by androidx.compose.runtime.mutableStateOf(false)
+    var cupMl by mutableIntStateOf(300)
+        private set
+    var cupTickMl by mutableIntStateOf(25)
+        private set
+
+    // 软偏好
+    var sweetness by mutableIntStateOf(0)
+        private set
+    var sourness by mutableIntStateOf(0)
+        private set
+    var bitterness by mutableIntStateOf(0)
+        private set
+    var booziness by mutableStateOf("中")
+        private set
+    var aromaTags by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var mouthfeelTags by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var complexity by mutableStateOf("不限")
+        private set
+    var scene by mutableStateOf("独饮")
+        private set
+
+    // 出品
+    var count by mutableIntStateOf(3)
+        private set
+
+    var loading by mutableStateOf(false)
+        private set
+    var error by mutableStateOf<String?>(null)
+        private set
+    var candidates by mutableStateOf<List<AiCandidate>>(emptyList())
+        private set
+    var fallback by mutableStateOf<List<Pair<RecipeEntity, Double>>>(emptyList())
+        private set
+    var savedMessage by mutableStateOf<String?>(null)
+        private set
+    var hasKey by mutableStateOf(false)
         private set
 
     init {
@@ -88,25 +107,56 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         selected = if (id in selected) selected - id else selected + id
     }
 
-    fun toggleTaste(value: String) {
-        taste = if (value in taste) taste - value else taste + value
+    fun updateOnlyInventory(value: Boolean) {
+        onlyInventory = value
+        if (value) purchaseLimit = 0
     }
 
-    fun updateStrength(value: String) { strength = value }
-    fun updateScene(value: String) { scene = value }
-    fun updateOnlyInventory(value: Boolean) { onlyInventory = value }
-    fun updateCount(value: Int) { count = value }
+    fun updatePurchaseLimit(value: Int) {
+        purchaseLimit = value.coerceIn(0, 2)
+        if (value > 0) onlyInventory = false
+    }
+
+    fun toggleExclude(name: String) {
+        exclude = if (name in exclude) exclude - name else exclude + name
+    }
+
+    fun clearExclude() { exclude = emptySet() }
+
+    fun updateAlcoholCap(value: Int) { alcoholCap = value }
+    fun updateTemperature(value: String) {
+        temperature = value
+        if (value == "热饮") {
+            tools = emptySet()
+        } else if (tools.isEmpty()) {
+            tools = setOf("摇壶", "料理机")
+        }
+    }
+    fun toggleTool(value: String) {
+        tools = if (value in tools) tools - value else tools + value
+    }
+    fun updateMaxIngredients(value: Int) { maxIngredients = value }
     fun updateCup(name: String, ml: Int) {
         cupName = name
         cupMl = ml.coerceIn(80, 900)
     }
     fun updateCupMl(value: Int) { cupMl = value.coerceIn(80, 900) }
     fun updateCupTick(value: Int) { cupTickMl = value.coerceIn(5, 100) }
-    fun updateCarbonation(value: String) { carbonation = value }
-    fun updateIce(value: String) { ice = value }
-    fun updateLength(value: String) { length = value }
-    fun updateMaxIngredients(value: Int) { maxIngredients = value }
-    fun updateSweetness(value: String) { sweetness = value }
+
+    fun updateSweetness(value: Int) { sweetness = value.coerceIn(0, 5) }
+    fun updateSourness(value: Int) { sourness = value.coerceIn(0, 5) }
+    fun updateBitterness(value: Int) { bitterness = value.coerceIn(0, 5) }
+    fun updateBooziness(value: String) { booziness = value }
+    fun toggleAroma(value: String) {
+        aromaTags = if (value in aromaTags) aromaTags - value else aromaTags + value
+    }
+    fun toggleMouthfeel(value: String) {
+        mouthfeelTags = if (value in mouthfeelTags) mouthfeelTags - value else mouthfeelTags + value
+    }
+    fun updateComplexity(value: String) { complexity = value }
+    fun updateScene(value: String) { scene = value }
+    fun updateCount(value: Int) { count = value }
+
     fun clearMessage() { error = null; savedMessage = null }
 
     fun generate() {
@@ -134,21 +184,28 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
             }
 
             val prefs = AiPrefs(
-                taste = taste.toList(),
-                strength = strength,
-                scene = scene,
                 onlyInventory = onlyInventory,
-                count = count,
+                purchaseLimit = purchaseLimit,
+                exclude = exclude.toList(),
+                alcoholCap = alcoholCap,
+                temperature = temperature,
+                tools = tools.toList(),
+                maxIngredients = maxIngredients,
                 cupName = cupName,
                 cupMl = cupMl,
                 cupTickMl = cupTickMl,
-                carbonation = carbonation,
-                ice = ice,
-                length = length,
-                maxIngredients = maxIngredients,
                 sweetness = sweetness,
+                sourness = sourness,
+                bitterness = bitterness,
+                booziness = booziness,
+                aromaTags = aromaTags.toList(),
+                mouthfeelTags = mouthfeelTags.toList(),
+                complexity = complexity,
+                scene = scene,
+                count = count,
             )
             val payload = selectedItems.map { Triple(it.name, it.nameEn, it.abv) }
+            val inventoryAbv = selectedItems.associate { it.name to it.abv }
             val outcome = client.generate(config, prefs, payload)
 
             if (outcome.error != null) {
@@ -158,8 +215,7 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 return@launch
             }
 
-            val names = selectedItems.map { it.name }.toSet() + selectedItems.mapNotNull { it.nameEn }
-            val parsed = AiResponseParser.parse(outcome.content.orEmpty(), names, prefs)
+            val parsed = AiResponseParser.parse(outcome.content.orEmpty(), inventoryAbv, prefs)
             if (!parsed.ok) {
                 error = parsed.errors.take(2).joinToString("；").ifBlank { "生成内容不合法" }
                 fallback = localFallback()

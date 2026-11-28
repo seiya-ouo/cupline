@@ -2,7 +2,6 @@ package dev.seiya.cupline.core.ai
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -10,12 +9,15 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 
 /**
- * 解析并校验 AI 返回的 JSON。校验规则对齐 PRD §5.3：
- * 2–3 个候选、材料白名单、用量区间、ABV 区间、only_inventory 时不得补货、步骤 3–6 条等。
+ * 解析并校验 AI 返回的 JSON。硬约束必须全部通过：
+ * 材料白名单/排除、补货上限、材料数、ABV 上限/无酒精、冷热与做法、工具、
+ * 杯量上限、步骤数、风味五维。软偏好不判失败。
  */
 object AiResponseParser {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    private val carbonatedWords = listOf("气泡", "苏打", "汤力", "可乐", "香槟", "起泡", "雪碧", "汽水", "姜啤")
 
     data class Result(
         val candidates: List<AiCandidate> = emptyList(),
@@ -24,7 +26,10 @@ object AiResponseParser {
         val ok: Boolean get() = errors.isEmpty() && candidates.isNotEmpty()
     }
 
-    fun parse(raw: String, inventory: Set<String>, prefs: AiPrefs): Result {
+    fun parse(raw: String, inventory: Set<String>, prefs: AiPrefs): Result =
+        parse(raw, inventory.associateWith { null }, prefs)
+
+    fun parse(raw: String, inventory: Map<String, Double?>, prefs: AiPrefs): Result {
         val cleaned = stripFence(raw)
         val start = cleaned.indexOf('{')
         val end = cleaned.lastIndexOf('}')
@@ -45,6 +50,8 @@ object AiResponseParser {
                 errors += "候选数量应为 ${prefs.count} 个，实际 ${recipes.size} 个"
             }
         }
+
+        val purchaseLimit = if (prefs.onlyInventory) 0 else prefs.purchaseLimit
 
         recipes.forEachIndexed { index, element ->
             val obj = element as? JsonObject ?: run {
@@ -81,11 +88,14 @@ object AiResponseParser {
                 if (fromInventory && inventory.isNotEmpty() && ingName !in inventory) {
                     errors += "$prefix「$ingName」标为已有，但不在酒柜里"
                 }
+                if (prefs.exclude.any { it.isNotBlank() && ingName.contains(it, ignoreCase = true) }) {
+                    errors += "$prefix 出现排除材料「$ingName」"
+                }
                 if (needsPurchase) purchases++
                 ingredients += AiIngredient(ingName, amount, unit, role, fromInventory, needsPurchase)
             }
-            if (prefs.onlyInventory && purchases > 0) {
-                errors += "$prefix 用了「仅现有材料」却要求补货 $purchases 样"
+            if (purchases > purchaseLimit) {
+                errors += "$prefix 需补货 $purchases 样，超过上限 $purchaseLimit"
             }
             if (purchases > 2) errors += "$prefix 需补货材料超过 2 个"
 
@@ -96,15 +106,44 @@ object AiResponseParser {
             if (method !in setOf("shake", "stir", "build", "blend", "shake_build", "stir_build")) {
                 errors += "$prefix 做法非法：$method"
             }
+            if ((method == "shake" || method == "shake_build") && "摇壶" !in prefs.tools) {
+                errors += "$prefix 用了摇和，但没勾选摇壶"
+            }
+            if (method == "blend" && "料理机" !in prefs.tools) {
+                errors += "$prefix 用了搅打，但没有料理机"
+            }
+            if (prefs.temperature == "热饮") {
+                if (method !in setOf("build", "stir", "stir_build")) {
+                    errors += "$prefix 热饮不能用摇和/搅打"
+                }
+                val iceText = obj.str("ice").orEmpty()
+                if (iceText.contains("冰")) errors += "$prefix 热饮不应加冰"
+                if (ingredients.any { ing -> carbonatedWords.any { it in ing.name } }) {
+                    errors += "$prefix 热饮不应使用气泡类材料"
+                }
+            }
 
             val tasteObj = obj["taste"] as? JsonObject
             val taste = TASTE_KEYS.mapNotNull { k -> tasteObj?.int(k)?.let { k to it } }.toMap()
             if (taste.size != 5) errors += "$prefix 风味应为五维"
 
             val abv = obj.double("abv_estimate")
-            if (abv != null && (abv < 5 || abv > 40)) errors += "$prefix ABV ${"%.0f".format(abv)}% 超范围"
-
-            if (ingredients.isEmpty()) errors += "$prefix 没有材料"
+            if (abv == null) {
+                errors += "$prefix 缺少 ABV 估算"
+            } else {
+                if (abv < 0 || abv > 40) errors += "$prefix ABV 超出 0–40%"
+                if (abv > prefs.alcoholCap) {
+                    errors += "$prefix ABV ${"%.0f".format(abv)}% 超过上限 ${prefs.alcoholCap}%"
+                }
+            }
+            if (prefs.alcoholCap == 0) {
+                val hasAlcohol = ingredients.any { ing ->
+                    val ingredientAbv = inventory[ing.name]
+                    (ingredientAbv != null && ingredientAbv > 0) || (ingredientAbv == null && ing.role == "基酒")
+                }
+                if (hasAlcohol) errors += "$prefix 无酒精模式下出现了含酒精材料"
+                if (abv != null && abv > 0.5) errors += "$prefix 无酒精模式下 ABV 应为 0"
+            }
 
             val methodDilution = when (method) {
                 "shake" -> 0.20
@@ -132,6 +171,8 @@ object AiResponseParser {
             if (prefs.maxIngredients > 0 && nonGarnish > prefs.maxIngredients) {
                 errors += "$prefix 材料 $nonGarnish 种，超过上限 ${prefs.maxIngredients}"
             }
+
+            if (ingredients.isEmpty()) errors += "$prefix 没有材料"
 
             if (!name.isNullOrBlank() && ingredients.isNotEmpty()) {
                 candidates += AiCandidate(

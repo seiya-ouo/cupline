@@ -109,4 +109,59 @@ class AiResponseParserTest {
         assertFalse(result.ok)
         assertTrue(result.errors.isNotEmpty())
     }
+
+    @Test
+    fun alcohol_cap_is_enforced() {
+        val prefs = AiPrefs(count = 2, alcoholCap = 10)
+        val result = AiResponseParser.parse(payload(recipe(abv = 18.0), recipe()), inventory, prefs)
+        assertFalse(result.ok)
+        assertTrue(result.errors.any { "超过上限" in it })
+    }
+
+    @Test
+    fun mocktail_rejects_spirit() {
+        val prefs = AiPrefs(count = 2, alcoholCap = 0)
+        val result = AiResponseParser.parse(payload(recipe(abv = 11.0), recipe()), inventory, prefs)
+        assertFalse(result.ok)
+        assertTrue(result.errors.any { "无酒精" in it })
+    }
+
+    @Test
+    fun hot_drink_rejects_shake_and_ice() {
+        val prefs = AiPrefs(count = 2, temperature = "热饮")
+        val body = payload(recipe(abv = 0.0), recipe(abv = 0.0))
+            .replace("\"ice\": \"满冰\"", "\"ice\": \"满冰\"")
+            .replace("\"method\": \"build\"", "\"method\": \"shake\"")
+        val result = AiResponseParser.parse(body, inventory, prefs)
+        assertFalse(result.ok)
+        assertTrue(result.errors.any { "热饮" in it })
+    }
+
+    @Test
+    fun method_requires_owned_tool() {
+        val prefs = AiPrefs(count = 2, tools = listOf("料理机"))
+        val body = payload(recipe(abv = 11.0), recipe()).replace("\"method\": \"build\"", "\"method\": \"shake\"")
+        val result = AiResponseParser.parse(body, inventory, prefs)
+        assertFalse(result.ok)
+        assertTrue(result.errors.any { "摇壶" in it })
+    }
+
+    @Test
+    fun exclude_is_enforced() {
+        val prefs = AiPrefs(count = 2, exclude = listOf("金酒"))
+        val result = AiResponseParser.parse(payload(recipe(), recipe()), inventory, prefs)
+        assertFalse(result.ok)
+        assertTrue(result.errors.any { "排除材料" in it })
+    }
+
+    @Test
+    fun purchase_limit_is_enforced() {
+        val prefs = AiPrefs(count = 2, onlyInventory = false, purchaseLimit = 1)
+        val body = payload(recipe(), recipe())
+            .replaceFirst("\"needs_purchase\": false", "\"needs_purchase\": true")
+            .replaceFirst("\"needs_purchase\": false", "\"needs_purchase\": true")
+        val result = AiResponseParser.parse(body, inventory, prefs)
+        assertFalse(result.ok)
+        assertTrue(result.errors.any { "超过上限" in it })
+    }
 }

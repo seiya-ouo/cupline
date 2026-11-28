@@ -35,6 +35,7 @@ Android 调酒配比 App：**酒柜驱动** + **自带 API Key 的 AI 配方推�
 
 <p>
   <img src="docs/screenshots/ai.png" width="280" alt="AI 调酒师">
+  <img src="docs/screenshots/ai-soft.png" width="280" alt="AI 风味偏好">
   <img src="docs/screenshots/ai-settings.png" width="280" alt="AI 设置">
   <img src="docs/screenshots/ai-fallback.png" width="280" alt="无 Key 本地推荐兜底">
 </p>
@@ -66,7 +67,8 @@ minSdk 26（Android 8.0），targetSdk 36，compileSdk 37.2。
 AI 页右上角齿轮 → 选预设（DeepSeek / OpenAI / Kimi / 智谱 / 硅基流动 / 通义 / 本地 Ollama / 自定义 OpenAI 兼容），填 Key 与模型名，可"测试连接"。
 
 - **Key 安全**：Android Keystore AES-GCM 加密后只存本机，不上传、不写日志；可一键清除
-- **生成**：按勾选材料 + 口味/强度/场景单轮生成 2–3 杯，严格 JSON；客户端校验材料白名单、用量、ABV、步骤数、only_inventory 等
+- **分层约束**：硬约束（材料/排除/补货上限、酒精上限含无酒精、冷热、杯量、设备、材料数）由客户端 JSON 校验，违反即作废；软偏好（甜/酸/苦滑杆、香气/口感、复杂度、场景）只影响推荐
+- **派生展示**：长短饮、气泡、复杂度、成品体积由配方计算展示，不再让用户重复选择
 - **兜底**：未配置 Key 或请求失败时，按酒柜材料匹配度给本地推荐（可点进详情）
 - **默认供应商**：DeepSeek；局域网 Ollama 的 `http://` 地址可用（设置页有风险提示）
 

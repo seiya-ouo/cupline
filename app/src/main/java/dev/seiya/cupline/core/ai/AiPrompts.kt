@@ -1,6 +1,5 @@
 package dev.seiya.cupline.core.ai
 
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -8,28 +7,32 @@ import kotlinx.serialization.json.put
 
 object AiPrompts {
 
-    private val json = Json
-
     val system: String = """
         你是"杯线"App 里的家庭调酒顾问。你只输出 JSON，不输出任何解释文字。
 
-        规则：
-        1. 只能使用我提供的 inventory 中的材料；若 only_inventory=true，禁止任何额外材料；
-           若允许补货，最多 2 个，并标 needs_purchase=true。
-        2. 用量必须是可执行的毫升/滴/茶匙数值，总和 60–250 ml，成品 ABV 5–40%，
-           并符合 preferences.strength 指定区间。
-        3. 做法只能是 shake / stir / build / blend / shake_build / stir_build。
-        4. 严格遵守 preferences：exclude 中的材料不得出现；低糖时糖类合计 ≤15 ml；
-           不加气泡时不得出现汽水类。
-        5. 优先给出经典鸡尾酒或其合理变体；不要发明无法执行的技法。
-        6. 风味自评 1–5 分（甜、酸、苦、酒感、香气），五维齐全。
-        7. 成品体积（含摇/搅稀释）必须 ≤ cup.capacity_ml，并尽量接近 85–100%；
-           按 cup.tick_ml 的刻度线设计，steps 至少有一条写"倒至 XXX ml 刻度线"。
-        8. 遵守 filters：carbonation（有气泡/无气泡）、ice、length（短饮/长饮）、
-           max_ingredients（0=不限，否则非装饰材料数不得超过）、sweetness（低糖/正常/偏甜）。
-        9. 输出字段严格按下面约定，不要数组外层多余字段。
+        硬约束（必须满足，违反即作废）：
+        1. 只能使用 inventory 中的材料；exclude 中的材料绝对不能出现；
+           purchase_limit=0 时禁止任何补货，>0 时需补货材料数不得超过该值。
+        2. 非装饰材料数不得超过 max_ingredients（0 表示不限）。
+        3. 成品 ABV（含稀释）不得超过 alcohol_cap；alcohol_cap=0 表示无酒精，
+           禁止任何含酒精材料，abv_estimate 必须为 0。
+        4. temperature=热饮 时：只能 build/stir/stir_build，不得加冰、不得使用气泡类材料；
+           冷饮/不限 时可用冰。
+        5. tools 是用户拥有的设备：shake/shake_build 需要"摇壶"，blend 需要"料理机"，
+           不在 tools 里的做法禁止使用；stir/build 视为有吧勺即可。
+        6. 成品体积（含摇/搅稀释）必须 ≤ cup.capacity_ml，并尽量接近 85–100%；
+           按 cup.tick_ml 的刻度线设计，steps 至少一条写"倒至 XXX ml 刻度线"。
+        7. 做法只能是 shake / stir / build / blend / shake_build / stir_build；
+           步骤 3–6 条，每条 ≤40 字；风味五维（甜酸苦酒感香气）1–5 必须齐全。
 
-        字段约定:
+        软偏好（尽量贴近，不满足不判失败）：
+        - sweetness / sourness / bitterness（0=不限，1–5）为目标强度；
+        - booziness（低/中/高）在不超 ABV 上限前提下调整酒感；
+        - aroma_tags / mouthfeel_tags 尽量体现；
+        - complexity（简单/中等/复杂/不限）对应材料数与步骤数；
+        - scene 为饮用场景，影响风格与描述。
+
+        输出字段严格如下，不要数组外层多余字段:
         {
           "recipes": [{
             "name": "string（中文）",
@@ -64,11 +67,17 @@ object AiPrompts {
             }
         }
         val prefsJson = buildJsonObject {
-            put("taste", buildJsonArray { prefs.taste.forEach { add(it) } })
             put("scene", prefs.scene)
-            put("strength", prefs.strength)
-            put("exclude", buildJsonArray { prefs.exclude.forEach { add(it) } })
+            put("booziness", prefs.booziness)
+            put("sweetness", prefs.sweetness)
+            put("sourness", prefs.sourness)
+            put("bitterness", prefs.bitterness)
+            put("aroma_tags", buildJsonArray { prefs.aromaTags.forEach { add(it) } })
+            put("mouthfeel_tags", buildJsonArray { prefs.mouthfeelTags.forEach { add(it) } })
+            put("complexity", prefs.complexity)
             put("only_inventory", prefs.onlyInventory)
+            put("purchase_limit", if (prefs.onlyInventory) 0 else prefs.purchaseLimit)
+            put("exclude", buildJsonArray { prefs.exclude.forEach { add(it) } })
             put("count", prefs.count)
         }
         val cupJson = buildJsonObject {
@@ -76,18 +85,17 @@ object AiPrompts {
             put("capacity_ml", prefs.cupMl)
             put("tick_ml", prefs.cupTickMl)
         }
-        val filtersJson = buildJsonObject {
-            put("carbonation", prefs.carbonation)
-            put("ice", prefs.ice)
-            put("length", prefs.length)
+        val constraintsJson = buildJsonObject {
+            put("alcohol_cap", prefs.alcoholCap)
+            put("temperature", prefs.temperature)
             put("max_ingredients", prefs.maxIngredients)
-            put("sweetness", prefs.sweetness)
+            put("tools", buildJsonArray { prefs.tools.forEach { add(it) } })
         }
         return buildJsonObject {
             put("inventory", inventoryJson)
             put("preferences", prefsJson)
             put("cup", cupJson)
-            put("filters", filtersJson)
+            put("constraints", constraintsJson)
             put("count", prefs.count)
         }.toString()
     }

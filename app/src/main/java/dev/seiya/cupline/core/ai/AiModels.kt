@@ -8,21 +8,36 @@ data class AiConfig(
     val temperature: Double = 0.4,
 )
 
+/**
+ * AI 生成请求。按「硬约束（可校验）/ 软偏好（只影响排序）/ 出品规格」组织。
+ */
 data class AiPrefs(
-    val taste: List<String> = emptyList(),
-    val strength: String = "中",
-    val scene: String = "独饮",
+    // 事实 / 材料
     val onlyInventory: Boolean = true,
+    val purchaseLimit: Int = 0,          // 0–2，仅 onlyInventory=false 时生效
     val exclude: List<String> = emptyList(),
-    val count: Int = 3,
+
+    // 硬约束
+    val alcoholCap: Int = 100,           // 0=无酒精，10 / 20 / 100
+    val temperature: String = "不限",     // 冷饮 / 热饮 / 不限
+    val tools: List<String> = listOf("摇壶", "料理机"),
+    val maxIngredients: Int = 0,         // 0=不限；非装饰材料上限
     val cupName: String = "高球杯",
     val cupMl: Int = 300,
     val cupTickMl: Int = 25,
-    val carbonation: String = "不限",
-    val ice: String = "不限",
-    val length: String = "不限",
-    val maxIngredients: Int = 0,
-    val sweetness: String = "不限",
+
+    // 软偏好
+    val sweetness: Int = 0,              // 0=不限，1–5
+    val sourness: Int = 0,
+    val bitterness: Int = 0,
+    val booziness: String = "中",         // 低 / 中 / 高（在不超 ABV 上限前提下）
+    val aromaTags: List<String> = emptyList(),
+    val mouthfeelTags: List<String> = emptyList(),
+    val complexity: String = "不限",      // 简单 / 中等 / 复杂 / 不限
+    val scene: String = "独饮",
+
+    // 出品
+    val count: Int = 3,
 )
 
 data class AiCup(val name: String, val ml: Int)
@@ -88,3 +103,6 @@ val TASTE_LABELS = mapOf(
     "boozy" to "酒感",
     "aroma" to "香气",
 )
+
+/** 可选工具，用于限制做法。 */
+val AI_TOOLS = listOf("摇壶", "料理机")
