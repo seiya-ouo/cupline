@@ -114,7 +114,7 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
 
     fun updatePurchaseLimit(value: Int) {
         purchaseLimit = value.coerceIn(0, 2)
-        if (value > 0) onlyInventory = false
+        onlyInventory = purchaseLimit == 0
     }
 
     fun toggleExclude(name: String) {
