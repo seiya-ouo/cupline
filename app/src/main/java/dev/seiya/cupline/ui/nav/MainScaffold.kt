@@ -1,6 +1,11 @@
 package dev.seiya.cupline.ui.nav
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.LocalBar
@@ -16,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -25,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.ui.ai.AiScreen
+import dev.seiya.cupline.ui.ai.AiSettingsScreen
 import dev.seiya.cupline.ui.bar.BarScreen
 import dev.seiya.cupline.ui.calc.CalculatorScreen
 import dev.seiya.cupline.ui.me.MeScreen
@@ -36,6 +43,7 @@ object Routes {
     const val BAR = "bar"
     const val RECIPES = "recipes"
     const val AI = "ai"
+    const val AI_SETTINGS = "ai-settings"
     const val ME = "me"
     const val RECIPE_DETAIL = "recipe/{id}"
     const val RECIPE_EDIT = "recipe/{id}/edit"
@@ -85,10 +93,14 @@ fun MainScaffold(container: AppContainer) {
             }
         },
     ) { inner ->
+        Box(
+            modifier = Modifier.fillMaxSize().padding(inner),
+            contentAlignment = androidx.compose.ui.Alignment.TopCenter,
+        ) {
         NavHost(
             navController = nav,
             startDestination = Routes.BAR,
-            modifier = Modifier.padding(inner),
+            modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight(),
         ) {
             composable(Routes.BAR) { BarScreen(container, nav) }
             composable(Routes.RECIPES) {
@@ -98,7 +110,16 @@ fun MainScaffold(container: AppContainer) {
                     onCreate = { nav.navigate(Routes.RECIPE_NEW) },
                 )
             }
-            composable(Routes.AI) { AiScreen() }
+            composable(Routes.AI) {
+                AiScreen(
+                    container = container,
+                    onOpenSettings = { nav.navigate(Routes.AI_SETTINGS) },
+                    onOpenRecipe = { id -> nav.navigate(Routes.detail(id)) },
+                )
+            }
+            composable(Routes.AI_SETTINGS) {
+                AiSettingsScreen(container = container, onBack = { nav.popBackStack() })
+            }
             composable(Routes.ME) { MeScreen(container) }
 
             composable(
@@ -141,6 +162,7 @@ fun MainScaffold(container: AppContainer) {
                     onBack = { nav.popBackStack() },
                 )
             }
+        }
         }
     }
 }

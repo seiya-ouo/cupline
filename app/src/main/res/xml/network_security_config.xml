@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BYOK 应用：HTTPS 供应商（DeepSeek/OpenAI 等）走系统信任链。
+  同时允许明文 flow，以便「本地 Ollama / 局域网网关」预设可用；
+  客户端仅在用户显式填写 http:// 地址时才使用明文，AI 设置页有风险提示。
+-->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>

@@ -9,7 +9,7 @@
 
 Android 调酒配比 App：**酒柜驱动** + **自带 API Key 的 AI 配方推荐** + **离线可用的配比计算**。
 
-> **状态：M1 已完成（debug APK 可安装）**；M2 AI 接入进行中。PRD 见 [docs/需求文档.md](docs/需求文档.md)。
+> **状态：M1 已完成，M2 AI（BYOK + JSON 校验 + 本地兜底）已接入**；等待用真实 Key 做生成验收。PRD 见 [docs/需求文档.md](docs/需求文档.md)。
 
 ## 是什么
 
@@ -28,6 +28,12 @@ Android 调酒配比 App：**酒柜驱动** + **自带 API Key 的 AI 配方推�
   <img src="docs/screenshots/calculator.png" width="180" alt="配比计算">
 </p>
 
+<p>
+  <img src="docs/screenshots/ai.png" width="280" alt="AI 调酒师">
+  <img src="docs/screenshots/ai-settings.png" width="280" alt="AI 设置">
+  <img src="docs/screenshots/ai-fallback.png" width="280" alt="无 Key 本地推荐兜底">
+</p>
+
 ## 下载
 
 > M1 阶段先用本地构建的 `app/build/outputs/apk/debug/app-debug.apk`。
@@ -35,7 +41,7 @@ Android 调酒配比 App：**酒柜驱动** + **自带 API Key 的 AI 配方推�
 
 ## 技术栈
 
-Kotlin 2.3 · Jetpack Compose (Material 3) · Navigation Compose · Room · DataStore · kotlinx.serialization · 手动依赖注入
+Kotlin 2.3 · Jetpack Compose (Material 3) · Navigation Compose · Room · DataStore + Android Keystore · OkHttp · kotlinx.serialization · 手动依赖注入
 minSdk 26（Android 8.0），targetSdk 36，compileSdk 37.2。
 
 ## 构建
@@ -50,10 +56,14 @@ minSdk 26（Android 8.0），targetSdk 36，compileSdk 37.2。
 
 `local.properties`、签名 keystore 不入库；release APK 走 GitHub Releases。
 
-## AI 配置（BYOK，M2）
+## AI（BYOK）
 
-设置 → AI：选预设（DeepSeek / OpenAI / Kimi / 智谱 / 硅基流动 / 通义 / 本地 Ollama / 自定义 OpenAI 兼容），填 API Key 与模型名。
-Key 用 Android Keystore 加密后只存本机，不上传、不写日志、不随数据导出。默认供应商为 **DeepSeek**。
+AI 页右上角齿轮 → 选预设（DeepSeek / OpenAI / Kimi / 智谱 / 硅基流动 / 通义 / 本地 Ollama / 自定义 OpenAI 兼容），填 Key 与模型名，可"测试连接"。
+
+- **Key 安全**：Android Keystore AES-GCM 加密后只存本机，不上传、不写日志；可一键清除
+- **生成**：按勾选材料 + 口味/强度/场景单轮生成 2–3 杯，严格 JSON；客户端校验材料白名单、用量、ABV、步骤数、only_inventory 等
+- **兜底**：未配置 Key 或请求失败时，按酒柜材料匹配度给本地推荐（可点进详情）
+- **默认供应商**：DeepSeek；局域网 Ollama 的 `http://` 地址可用（设置页有风险提示）
 
 ## 文档
 
@@ -66,7 +76,7 @@ Key 用 Android Keystore 加密后只存本机，不上传、不写日志、不�
 ## 路线图
 
 - ✅ **M1** 工程骨架、酒柜、配方库（30 款种子 + 新建/编辑）、计算器、设置（单位/主题）
-- **M2** AI 配置、生成、校验、本地推荐兜底
+- ✅ **M2** AI 配置、生成、JSON 校验、本地推荐兜底（待真实 Key 验收）
 - **M3** 分享、备份、空态与首启打磨
 - **M4** 真机测试、签名、GitHub Release
 - **v1.1** AI 历史、卡片图分享、JSON 备份、流式预览
