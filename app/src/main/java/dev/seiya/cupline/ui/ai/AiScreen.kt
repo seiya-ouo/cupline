@@ -113,35 +113,55 @@ fun AiScreen(
             }
 
             SectionTitle("材料")
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                inventory.forEach { item ->
-                    FilterChip(
-                        selected = item.id in vm.selected,
-                        onClick = { vm.toggleItem(item.id) },
-                        label = { Text(item.name) },
-                    )
-                }
-                if (inventory.isEmpty()) {
-                    Text("酒柜还是空的，先去添加材料。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = !vm.aiSelectsMaterials,
+                    onClick = { vm.updateAiSelectsMaterials(false) },
+                    label = { Text("用我的酒柜") },
+                )
+                FilterChip(
+                    selected = vm.aiSelectsMaterials,
+                    onClick = { vm.updateAiSelectsMaterials(true) },
+                    label = { Text("AI 帮我选材料") },
+                )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (vm.aiSelectsMaterials) {
                 Text(
-                    "缺料补货",
+                    "不熟悉材料也没关系：AI 会从内置材料库里挑，可能包含你没有的，结果会标「需购买」。",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
-                    modifier = Modifier.width(64.dp),
                 )
-                listOf(0 to "仅现有", 1 to "补 1 样", 2 to "补 2 样").forEach { (value, label) ->
-                    FilterChip(
-                        selected = vm.purchaseLimit == value,
-                        onClick = { vm.updatePurchaseLimit(value) },
-                        label = { Text(label) },
-                        modifier = Modifier.padding(end = 6.dp),
+            } else {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    inventory.forEach { item ->
+                        FilterChip(
+                            selected = item.id in vm.selected,
+                            onClick = { vm.toggleItem(item.id) },
+                            label = { Text(item.name) },
+                        )
+                    }
+                    if (inventory.isEmpty()) {
+                        Text("酒柜还是空的，可以切到「AI 帮我选材料」。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "缺料补货",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        modifier = Modifier.width(64.dp),
                     )
+                    listOf(0 to "仅现有", 1 to "补 1 样", 2 to "补 2 样").forEach { (value, label) ->
+                        FilterChip(
+                            selected = vm.purchaseLimit == value,
+                            onClick = { vm.updatePurchaseLimit(value) },
+                            label = { Text(label) },
+                            modifier = Modifier.padding(end = 6.dp),
+                        )
+                    }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -549,7 +569,7 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
                     Text(ing.name, modifier = Modifier.weight(1f), fontSize = 13.sp)
                     Text(amount, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (ing.needsPurchase) {
-                        Text("  需补货", fontSize = 11.sp, color = MaterialTheme.colorScheme.tertiary)
+                        Text("  需购买", fontSize = 11.sp, color = MaterialTheme.colorScheme.tertiary)
                     }
                 }
             }

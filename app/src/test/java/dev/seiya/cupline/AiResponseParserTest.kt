@@ -199,4 +199,23 @@ class AiResponseParserTest {
         assertFalse(result.ok)
         assertTrue(result.errors.any { "不在酒柜" in it || "未标补货" in it })
     }
+
+    @Test
+    fun ai_select_mode_allows_catalog_materials_outside_bar() {
+        val body = payload(recipe(ingredient = "龙舌兰"), recipe(ingredient = "龙舌兰"))
+        val catalog = inventory.associateWith<String, Double?> { null } + ("龙舌兰" to 40.0)
+        val prefs = AiPrefs(count = 2, aiSelectsMaterials = true, purchaseLimit = 0)
+        val result = AiResponseParser.parse(body, catalog, prefs)
+        assertTrue(result.ok)
+    }
+
+    @Test
+    fun ai_select_mode_rejects_material_outside_catalog() {
+        val body = payload(recipe(ingredient = "神秘液体"), recipe())
+        val catalog = inventory.associateWith<String, Double?> { null }
+        val prefs = AiPrefs(count = 2, aiSelectsMaterials = true)
+        val result = AiResponseParser.parse(body, catalog, prefs)
+        assertFalse(result.ok)
+        assertTrue(result.errors.any { "不在材料库" in it })
+    }
 }

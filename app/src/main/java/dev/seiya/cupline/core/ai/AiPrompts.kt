@@ -11,9 +11,12 @@ object AiPrompts {
         你是"杯线"App 里的家庭调酒顾问。你只输出 JSON，不输出任何解释文字。
 
         硬约束（必须满足，违反即作废）：
-        1. 材料必须严格来自 inventory，并逐字使用 inventory 里的 name（不要改写/加"味"字）；
-           exclude 中的材料绝对不能出现；purchase_limit=0 时禁止任何补货，
-           >0 时需补货材料数不得超过该值，且必须标 needs_purchase=true。
+        0. mode=ai_select 时：材料从 catalog 中自由选择，不受 my_bar 限制；
+           不在 my_bar 里的材料必须标 needs_purchase=true（用户需自行购买）；
+           此模式忽略 purchase_limit。mode=my_bar 时按下面第 1 条。
+        1. mode=my_bar 时：材料必须严格来自 inventory，并逐字使用 inventory 里的 name
+           （不要改写/加"味"字）；exclude 中的材料绝对不能出现；purchase_limit=0 时
+           禁止任何补货，>0 时需补货材料数不得超过该值，且必须标 needs_purchase=true。
         2. 成品 ABV（含稀释）不得超过 alcohol_cap；alcohol_cap=0 表示无酒精，
            禁止任何含酒精材料，abv_estimate 必须为 0。
         3. temperature=热饮 时：只能 build/stir/stir_build，不得加冰、不得使用气泡类材料；
@@ -80,6 +83,8 @@ object AiPrompts {
             put("exclude", buildJsonArray { prefs.exclude.forEach { add(it) } })
             put("count", prefs.count)
         }
+        val mode = if (prefs.aiSelectsMaterials) "ai_select" else "my_bar"
+        val myBarJson = buildJsonArray { prefs.myBar.forEach { add(it) } }
         val cupJson = buildJsonObject {
             put("capacity_ml", prefs.cupMl)
             put("tick_ml", prefs.cupTickMl)
@@ -90,7 +95,9 @@ object AiPrompts {
             put("tools", buildJsonArray { prefs.tools.forEach { add(it) } })
         }
         return buildJsonObject {
+            put("mode", mode)
             put("inventory", inventoryJson)
+            put("my_bar", myBarJson)
             put("preferences", prefsJson)
             put("cup", cupJson)
             put("constraints", constraintsJson)

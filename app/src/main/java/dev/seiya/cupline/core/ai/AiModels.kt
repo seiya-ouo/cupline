@@ -13,6 +13,8 @@ data class AiConfig(
  */
 data class AiPrefs(
     // 事实 / 材料
+    val aiSelectsMaterials: Boolean = false,
+    val myBar: List<String> = emptyList(),
     val onlyInventory: Boolean = true,
     val purchaseLimit: Int = 0,          // 0–2，仅 onlyInventory=false 时生效
     val exclude: List<String> = emptyList(),

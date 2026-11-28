@@ -88,11 +88,15 @@ object AiResponseParser {
                     errors += "$prefix「$ingName」用量 ${"%.1f".format(ml)} ml 超范围"
                 }
                 val inInventory = ingName in inventory
-                if (!inInventory && !needsPurchase) {
-                    errors += "$prefix「$ingName」不在酒柜且未标补货"
-                }
-                if (inInventory && needsPurchase) {
-                    errors += "$prefix「$ingName」已在酒柜，不应标补货"
+                if (prefs.aiSelectsMaterials) {
+                    if (!inInventory) errors += "$prefix「$ingName」不在材料库"
+                } else {
+                    if (!inInventory && !needsPurchase) {
+                        errors += "$prefix「$ingName」不在酒柜且未标补货"
+                    }
+                    if (inInventory && needsPurchase) {
+                        errors += "$prefix「$ingName」已在酒柜，不应标补货"
+                    }
                 }
                 if (fromInventory && inventory.isNotEmpty() && ingName !in inventory) {
                     errors += "$prefix「$ingName」标为已有，但不在酒柜里"
@@ -103,10 +107,12 @@ object AiResponseParser {
                 if (needsPurchase) purchases++
                 ingredients += AiIngredient(ingName, amount, unit, role, fromInventory, needsPurchase)
             }
-            if (purchases > purchaseLimit) {
-                errors += "$prefix 需补货 $purchases 样，超过上限 $purchaseLimit"
+            if (!prefs.aiSelectsMaterials) {
+                if (purchases > purchaseLimit) {
+                    errors += "$prefix 需补货 $purchases 样，超过上限 $purchaseLimit"
+                }
+                if (purchases > 2) errors += "$prefix 需补货材料超过 2 个"
             }
-            if (purchases > 2) errors += "$prefix 需补货材料超过 2 个"
 
             val steps = (obj["steps"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: emptyList()
             if (steps.size !in 3..6) errors += "$prefix 步骤应为 3–6 条"

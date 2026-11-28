@@ -32,6 +32,8 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // 材料（事实）
+    var aiSelectsMaterials by mutableStateOf(false)
+        private set
     var selected by mutableStateOf<Set<Long>>(emptySet())
         private set
     var onlyInventory by mutableStateOf(true)
@@ -95,8 +97,13 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.barRepository.observeInventory().collect { list ->
                 if (selected.isEmpty()) selected = list.filter { it.inStock }.map { it.id }.toSet()
+                if (list.isEmpty()) aiSelectsMaterials = true
             }
         }
+    }
+
+    fun updateAiSelectsMaterials(value: Boolean) {
+        aiSelectsMaterials = value
     }
 
     fun toggleItem(id: Long) {
@@ -168,15 +175,29 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
             }
 
             val selectedItems = inventory.value.filter { it.id in selected }
-            if (selectedItems.isEmpty()) {
-                error = "先在酒柜里勾选至少一种材料。"
+            if (!aiSelectsMaterials && selectedItems.isEmpty()) {
+                error = "先在酒柜里勾选至少一种材料，或切换到「AI 帮我选材料」。"
                 loading = false
                 return@launch
             }
 
+            val myBar = inventory.value.filter { it.inStock }.map { it.name }
+            val dict = if (aiSelectsMaterials) {
+                container.barRepository.observeDict().first()
+            } else {
+                emptyList()
+            }
+            val catalogItems = if (aiSelectsMaterials) {
+                dict.map { Triple(it.name, it.nameEn, it.abvDefault) }
+            } else {
+                selectedItems.map { Triple(it.name, it.nameEn, it.abv) }
+            }
+
             val prefs = AiPrefs(
-                onlyInventory = onlyInventory,
-                purchaseLimit = purchaseLimit,
+                aiSelectsMaterials = aiSelectsMaterials,
+                myBar = myBar,
+                onlyInventory = if (aiSelectsMaterials) false else onlyInventory,
+                purchaseLimit = if (aiSelectsMaterials) 99 else purchaseLimit,
                 exclude = exclude.toList(),
                 alcoholCap = alcoholCap,
                 temperature = temperature,
@@ -193,8 +214,12 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 scene = scene,
                 count = count,
             )
-            val payload = selectedItems.map { Triple(it.name, it.nameEn, it.abv) }
-            val inventoryAbv = selectedItems.associate { it.name to it.abv }
+            val payload = catalogItems
+            val inventoryAbv = if (aiSelectsMaterials) {
+                dict.associate { it.name to it.abvDefault }
+            } else {
+                selectedItems.associate { it.name to it.abv }
+            }
             val outcome = client.generate(config, prefs, payload)
 
             if (outcome.error != null) {
