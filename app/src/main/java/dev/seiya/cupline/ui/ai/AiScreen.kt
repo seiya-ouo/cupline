@@ -301,6 +301,7 @@ fun AiScreen(
             vm.candidates.forEach { candidate ->
                 CandidateCard(
                     candidate = candidate,
+                    cupMl = vm.cupMl,
                     cupLabel = "量杯 ${vm.cupMl} ml · 每 ${vm.cupTickMl} ml 一格",
                 ) { vm.save(candidate) }
             }
@@ -441,7 +442,7 @@ private fun candidateRatio(candidate: AiCandidate): String {
 }
 
 @Composable
-private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -> Unit) {
+private fun CandidateCard(candidate: AiCandidate, cupMl: Int, cupLabel: String, onSave: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
@@ -510,6 +511,19 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
                 )
             }
             Text(cupLabel, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
+            if (totalMl > cupMl) {
+                Text(
+                    text = "⚠ 液体约 ${"%.0f".format(totalMl)} ml，超过量杯 ${cupMl} ml；建议减量或换大杯（配方已保留）",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 11.sp,
+                )
+            } else if (hasIce && totalMl > cupMl * 0.8) {
+                Text(
+                    text = "含冰时建议液体不超过 ${"%.0f".format(cupMl * 0.8)} ml，给冰块留空间",
+                    color = MaterialTheme.colorScheme.tertiary,
+                    fontSize = 11.sp,
+                )
+            }
             candidate.steps.forEachIndexed { index, step ->
                 Text("${index + 1}. $step", fontSize = 13.sp)
             }

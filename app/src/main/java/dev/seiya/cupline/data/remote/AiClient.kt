@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -81,7 +82,14 @@ class AiClient(
                     Outcome(error = httpError(response.code, text))
                 } else {
                     val content = extractContent(text)
-                    if (content.isNullOrBlank()) Outcome(error = "接口返回中没有 content") else Outcome(content = content)
+                    if (content.isNullOrBlank()) {
+                        Outcome(
+                            error = extractError(text)
+                                ?: "接口返回中没有 content（检查模型名/额度/是否被截断）",
+                        )
+                    } else {
+                        Outcome(content = content)
+                    }
                 }
             }
         }.getOrElse { Outcome(error = "网络错误：${it.message?.take(100)}") }
@@ -135,6 +143,14 @@ class AiClient(
         val first = choices.firstOrNull()?.jsonObject ?: return@runCatching null
         val message = first["message"]?.jsonObject ?: return@runCatching null
         message["content"]?.jsonPrimitive?.content
+    }.getOrNull()
+
+    private fun extractError(text: String): String? = runCatching {
+        val root = json.parseToJsonElement(text) as JsonObject
+        val err = root["error"] as? JsonObject ?: return@runCatching null
+        val message = (err["message"] as? JsonPrimitive)?.content
+        val code = (err["code"] as? JsonPrimitive)?.content
+        listOfNotNull(code, message).joinToString("：").takeIf { it.isNotBlank() }
     }.getOrNull()
 
     private fun httpError(code: Int, body: String): String {

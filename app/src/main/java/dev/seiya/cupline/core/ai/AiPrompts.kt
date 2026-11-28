@@ -18,7 +18,8 @@ object AiPrompts {
            禁止任何含酒精材料，abv_estimate 必须为 0。
         4. 做法只能是 shake / stir / build / blend / shake_build / stir_build；
            steps 3–6 条，每条 ≤40 字；风味五维（甜酸苦酒感香气）1–5 必须齐全。
-        5. 成品体积（含摇/搅稀释）必须 ≤ cup.capacity_ml，并尽量接近 85–100%；
+        5. 成品液体体积（含稀释）按杯量设计：加冰时控制在 cup.capacity_ml 的 65–80%，
+           给冰块留空间，不要把液体直接倒满容量；不加冰时可到 85–100%。
            按 cup.tick_ml 的刻度线设计，steps 至少一条写"倒至 XXX ml 刻度线"。
         6. 基酒类单样 10–120 ml；果汁/气泡水/糖浆等非酒精辅料单样可达 400 ml。
         7. 是否加冰由你按配方决定（steps/ice 里体现），不要额外声明冷热类型。

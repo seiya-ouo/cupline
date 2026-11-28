@@ -111,4 +111,15 @@ class AiResponseParserTest {
         assertFalse(result.ok)
         assertTrue(result.errors.isNotEmpty())
     }
+
+    @Test
+    fun over_cup_volume_is_kept_not_rejected() {
+        val result = AiResponseParser.parse(
+            payload(recipe(), recipe()),
+            inventory,
+            AiPrefs(count = 2, cupMl = 50),
+        )
+        assertTrue(result.ok)
+        assertEquals(2, result.candidates.size)
+    }
 }
