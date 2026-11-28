@@ -4,20 +4,17 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 
 /**
- * 解析并校验 AI 返回的 JSON。硬约束必须全部通过：
- * 材料白名单/排除、补货上限、材料数、ABV 上限/无酒精、冷热与做法、工具、
- * 杯量上限、步骤数、风味五维。软偏好不判失败。
+ * 解析并校验 AI 返回的 JSON。材料只能来自酒柜（inventory），
+ * must_use 必须出现；exclude 不得出现；ABV/杯量/步骤/风味必须合规。
+ * 模型偶尔会截断 JSON，这里做括号配对修复并容忍尾逗号。
  */
 object AiResponseParser {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-
-    private val carbonatedWords = listOf("气泡", "苏打", "汤力", "可乐", "香槟", "起泡", "雪碧", "汽水", "姜啤")
 
     data class Result(
         val candidates: List<AiCandidate> = emptyList(),
@@ -41,6 +38,7 @@ object AiResponseParser {
                 .replace(Regex(",\\s*]"), "]")
                 .replace(Regex(",\\s*\\}"), "}")
         }.getOrDefault(body)
+
         val root = parseRoot(sanitized)
             ?: return Result(errors = listOf("JSON 解析失败：返回内容不完整或格式错误"))
 
@@ -50,11 +48,7 @@ object AiResponseParser {
         val errors = mutableListOf<String>()
         val candidates = mutableListOf<AiCandidate>()
 
-        if (recipes.isEmpty()) {
-            errors += "没有解析到可用候选"
-        }
-
-        val purchaseLimit = if (prefs.onlyInventory) 0 else prefs.purchaseLimit
+        if (recipes.isEmpty()) errors += "没有解析到可用候选"
 
         recipes.forEachIndexed { index, element ->
             val obj = element as? JsonObject ?: run {
@@ -70,14 +64,13 @@ object AiResponseParser {
                 return@forEachIndexed
             }
             val ingredients = mutableListOf<AiIngredient>()
-            var purchases = 0
             ingArray.forEach { ie ->
                 val io = ie as? JsonObject ?: return@forEach
                 val ingName = io.str("name") ?: return@forEach
                 val amount = io.double("amount")
                 val unit = io.str("unit")
                 val role = io.str("role") ?: "辅料"
-                val fromInventory = io.bool("from_inventory") ?: false
+                val fromInventory = io.bool("from_inventory") ?: true
                 val needsPurchase = io.bool("needs_purchase") ?: false
                 val ml = when (unit) {
                     "part" -> (amount ?: 0.0) * 30
@@ -85,36 +78,27 @@ object AiResponseParser {
                     "tsp", "barspoon" -> (amount ?: 0.0) * 5
                     else -> amount ?: 0.0
                 }
+                if (ingName !in inventory) {
+                    errors += "$prefix「$ingName」不在酒柜里"
+                }
+                if (needsPurchase) {
+                    errors += "$prefix「$ingName」需要补货，但当前只允许用酒柜材料"
+                }
+                if (prefs.exclude.any { it.isNotBlank() && ingName.contains(it, ignoreCase = true) }) {
+                    errors += "$prefix 出现排除材料「$ingName」"
+                }
                 val ingredientAbv = inventory[ingName]
                 val maxMl = if (role == "基酒" || (ingredientAbv != null && ingredientAbv > 0)) 120.0 else 400.0
                 if (role != "装饰" && ml != 0.0 && (ml < 1 || ml > maxMl)) {
                     errors += "$prefix「$ingName」用量 ${"%.1f".format(ml)} ml 超范围"
                 }
-                val inInventory = ingName in inventory
-                if (prefs.aiSelectsMaterials) {
-                    if (!inInventory) errors += "$prefix「$ingName」不在材料库"
-                } else {
-                    if (!inInventory && !needsPurchase) {
-                        errors += "$prefix「$ingName」不在酒柜且未标补货"
-                    }
-                    if (inInventory && needsPurchase) {
-                        errors += "$prefix「$ingName」已在酒柜，不应标补货"
-                    }
-                }
-                if (fromInventory && inventory.isNotEmpty() && ingName !in inventory) {
-                    errors += "$prefix「$ingName」标为已有，但不在酒柜里"
-                }
-                if (prefs.exclude.any { it.isNotBlank() && ingName.contains(it, ignoreCase = true) }) {
-                    errors += "$prefix 出现排除材料「$ingName」"
-                }
-                if (needsPurchase) purchases++
                 ingredients += AiIngredient(ingName, amount, unit, role, fromInventory, needsPurchase)
             }
-            if (!prefs.aiSelectsMaterials) {
-                if (purchases > purchaseLimit) {
-                    errors += "$prefix 需补货 $purchases 样，超过上限 $purchaseLimit"
+
+            prefs.mustUse.forEach { required ->
+                if (ingredients.none { it.name == required }) {
+                    errors += "$prefix 缺少指定材料「$required」"
                 }
-                if (purchases > 2) errors += "$prefix 需补货材料超过 2 个"
             }
 
             val steps = (obj["steps"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: emptyList()
@@ -123,22 +107,6 @@ object AiResponseParser {
             val method = obj.str("method")?.lowercase()
             if (method !in setOf("shake", "stir", "build", "blend", "shake_build", "stir_build")) {
                 errors += "$prefix 做法非法：$method"
-            }
-            if ((method == "shake" || method == "shake_build") && "摇壶" !in prefs.tools) {
-                errors += "$prefix 用了摇和，但没勾选摇壶"
-            }
-            if (method == "blend" && "料理机" !in prefs.tools) {
-                errors += "$prefix 用了搅打，但没有料理机"
-            }
-            if (prefs.temperature == "热饮") {
-                if (method !in setOf("build", "stir", "stir_build")) {
-                    errors += "$prefix 热饮不能用摇和/搅打"
-                }
-                val iceText = obj.str("ice").orEmpty()
-                if (iceText.contains("冰")) errors += "$prefix 热饮不应加冰"
-                if (ingredients.any { ing -> carbonatedWords.any { it in ing.name } }) {
-                    errors += "$prefix 热饮不应使用气泡类材料"
-                }
             }
 
             val tasteObj = obj["taste"] as? JsonObject
@@ -185,6 +153,7 @@ object AiResponseParser {
             if (prefs.cupMl > 0 && finalMl > prefs.cupMl * 1.05) {
                 errors += "$prefix 成品 ${"%.0f".format(finalMl)} ml 超过杯量 ${prefs.cupMl} ml"
             }
+
             if (ingredients.isEmpty()) errors += "$prefix 没有材料"
 
             if (!name.isNullOrBlank() && ingredients.isNotEmpty()) {
@@ -213,10 +182,7 @@ object AiResponseParser {
         return repairRecipes(body)
     }
 
-    /**
-     * 模型偶尔会截断最后一个对象或带尾逗号。这里按大括号配对提取每个完整 recipe，
-     * 丢弃残缺部分，包装成合法的 {"recipes":[...]} 再走校验。
-     */
+    /** 按大括号配对提取每个完整 recipe，丢弃残缺部分。 */
     private fun repairRecipes(body: String): JsonObject? {
         val key = body.indexOf("\"recipes\"")
         if (key < 0) return null
@@ -287,5 +253,5 @@ object AiResponseParser {
         (this[key] as? JsonPrimitive)?.intOrNull
 
     private fun JsonObject.bool(key: String): Boolean? =
-        (this[key] as? JsonPrimitive)?.booleanOrNull
+        (this[key] as? JsonPrimitive)?.let { it.content.toBooleanStrictOrNull() }
 }

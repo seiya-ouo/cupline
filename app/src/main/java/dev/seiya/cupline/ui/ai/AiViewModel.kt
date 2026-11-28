@@ -31,31 +31,21 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     val inventory = container.barRepository.observeInventory()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // 材料（事实）
-    var aiSelectsMaterials by mutableStateOf(false)
+    /** true = AI 从酒柜里挑（可指定必用材料）；false = 只用勾选材料。 */
+    var aiSelectsMaterials by mutableStateOf(true)
         private set
     var selected by mutableStateOf<Set<Long>>(emptySet())
-        private set
-    var onlyInventory by mutableStateOf(true)
-        private set
-    var purchaseLimit by mutableIntStateOf(0)
         private set
     var exclude by mutableStateOf<Set<String>>(emptySet())
         private set
 
-    // 硬约束
     var alcoholCap by mutableIntStateOf(100)
-        private set
-    var temperature by mutableStateOf("不限")
-        private set
-    var tools by mutableStateOf(setOf("摇壶", "料理机"))
         private set
     var cupMl by mutableIntStateOf(500)
         private set
     var cupTickMl by mutableIntStateOf(25)
         private set
 
-    // 软偏好
     var sweetness by mutableIntStateOf(0)
         private set
     var sourness by mutableIntStateOf(0)
@@ -64,16 +54,10 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var booziness by mutableStateOf("中")
         private set
-    var aromaTags by mutableStateOf<Set<String>>(emptySet())
-        private set
     var mouthfeelTags by mutableStateOf<Set<String>>(emptySet())
-        private set
-    var complexity by mutableStateOf("不限")
         private set
     var scene by mutableStateOf("独饮")
         private set
-
-    // 出品
     var count by mutableIntStateOf(3)
         private set
 
@@ -97,7 +81,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.barRepository.observeInventory().collect { list ->
                 if (selected.isEmpty()) selected = list.filter { it.inStock }.map { it.id }.toSet()
-                if (list.isEmpty()) aiSelectsMaterials = true
             }
         }
     }
@@ -110,16 +93,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         selected = if (id in selected) selected - id else selected + id
     }
 
-    fun updateOnlyInventory(value: Boolean) {
-        onlyInventory = value
-        if (value) purchaseLimit = 0
-    }
-
-    fun updatePurchaseLimit(value: Int) {
-        purchaseLimit = value.coerceIn(0, 2)
-        onlyInventory = purchaseLimit == 0
-    }
-
     fun toggleExclude(name: String) {
         exclude = if (name in exclude) exclude - name else exclude + name
     }
@@ -127,17 +100,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     fun clearExclude() { exclude = emptySet() }
 
     fun updateAlcoholCap(value: Int) { alcoholCap = value }
-    fun updateTemperature(value: String) {
-        temperature = value
-        if (value == "热饮") {
-            tools = emptySet()
-        } else if (tools.isEmpty()) {
-            tools = setOf("摇壶", "料理机")
-        }
-    }
-    fun toggleTool(value: String) {
-        tools = if (value in tools) tools - value else tools + value
-    }
     fun updateCupMl(value: Int) { cupMl = value.coerceIn(80, 900) }
     fun updateCupTick(value: Int) { cupTickMl = value.coerceIn(5, 100) }
 
@@ -145,13 +107,9 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     fun updateSourness(value: Int) { sourness = value.coerceIn(0, 5) }
     fun updateBitterness(value: Int) { bitterness = value.coerceIn(0, 5) }
     fun updateBooziness(value: String) { booziness = value }
-    fun toggleAroma(value: String) {
-        aromaTags = if (value in aromaTags) aromaTags - value else aromaTags + value
-    }
     fun toggleMouthfeel(value: String) {
         mouthfeelTags = if (value in mouthfeelTags) mouthfeelTags - value else mouthfeelTags + value
     }
-    fun updateComplexity(value: String) { complexity = value }
     fun updateScene(value: String) { scene = value }
     fun updateCount(value: Int) { count = value }
 
@@ -174,52 +132,39 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 return@launch
             }
 
-            val selectedItems = inventory.value.filter { it.id in selected }
-            if (!aiSelectsMaterials && selectedItems.isEmpty()) {
-                error = "先在酒柜里勾选至少一种材料，或切换到「AI 帮我选材料」。"
+            val inStockItems = inventory.value.filter { it.inStock }
+            if (inStockItems.isEmpty()) {
+                error = "酒柜还是空的，先去酒柜添加材料。"
                 loading = false
                 return@launch
             }
 
-            val myBar = inventory.value.filter { it.inStock }.map { it.name }
-            val dict = if (aiSelectsMaterials) {
-                container.barRepository.observeDict().first()
-            } else {
-                emptyList()
+            val selectedItems = inStockItems.filter { it.id in selected }
+            val useItems = if (aiSelectsMaterials) inStockItems else selectedItems
+            if (useItems.isEmpty()) {
+                error = "先在酒柜里勾选至少一种材料，或切到「AI 推荐」。"
+                loading = false
+                return@launch
             }
-            val catalogItems = if (aiSelectsMaterials) {
-                dict.map { Triple(it.name, it.nameEn, it.abvDefault) }
-            } else {
-                selectedItems.map { Triple(it.name, it.nameEn, it.abv) }
-            }
+            val mustUse = if (aiSelectsMaterials) selectedItems.map { it.name } else emptyList()
 
             val prefs = AiPrefs(
                 aiSelectsMaterials = aiSelectsMaterials,
-                myBar = myBar,
-                onlyInventory = if (aiSelectsMaterials) false else onlyInventory,
-                purchaseLimit = if (aiSelectsMaterials) 99 else purchaseLimit,
+                mustUse = mustUse,
                 exclude = exclude.toList(),
                 alcoholCap = alcoholCap,
-                temperature = temperature,
-                tools = tools.toList(),
                 cupMl = cupMl,
                 cupTickMl = cupTickMl,
                 sweetness = sweetness,
                 sourness = sourness,
                 bitterness = bitterness,
                 booziness = booziness,
-                aromaTags = aromaTags.toList(),
                 mouthfeelTags = mouthfeelTags.toList(),
-                complexity = complexity,
                 scene = scene,
                 count = count,
             )
-            val payload = catalogItems
-            val inventoryAbv = if (aiSelectsMaterials) {
-                dict.associate { it.name to it.abvDefault }
-            } else {
-                selectedItems.associate { it.name to it.abv }
-            }
+            val payload = useItems.map { Triple(it.name, it.nameEn, it.abv) }
+            val inventoryAbv = useItems.associate { it.name to it.abv }
             val outcome = client.generate(config, prefs, payload)
 
             if (outcome.error != null) {

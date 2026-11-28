@@ -48,16 +48,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.seiya.cupline.AppContainer
-import dev.seiya.cupline.core.ai.AI_TOOLS
 import dev.seiya.cupline.core.ai.AiCandidate
-import dev.seiya.cupline.core.ai.CUP_CAPACITY_PRESETS
 import dev.seiya.cupline.core.ai.TASTE_KEYS
 import dev.seiya.cupline.core.ai.TASTE_LABELS
 import dev.seiya.cupline.data.local.InventoryItemEntity
 import dev.seiya.cupline.data.local.RecipeEntity
 import kotlin.math.roundToInt
 
-private val AROMA_TAGS = listOf("果香", "草本", "香料", "花香", "咖啡")
 private val MOUTHFEEL_TAGS = listOf("清爽", "圆润", "奶油", "辛辣", "烟熏")
 private val SCENES = listOf("餐前", "佐餐", "派对", "独饮", "睡前", "解暑")
 
@@ -112,56 +109,41 @@ fun AiScreen(
                 }
             }
 
-            SectionTitle("材料")
+            SectionTitle("材料（来自酒柜）")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = !vm.aiSelectsMaterials,
                     onClick = { vm.updateAiSelectsMaterials(false) },
-                    label = { Text("用我的酒柜") },
+                    label = { Text("自选材料") },
                 )
                 FilterChip(
                     selected = vm.aiSelectsMaterials,
                     onClick = { vm.updateAiSelectsMaterials(true) },
-                    label = { Text("AI 帮我选材料") },
+                    label = { Text("AI 推荐") },
                 )
             }
-            if (vm.aiSelectsMaterials) {
-                Text(
-                    "不熟悉材料也没关系：AI 会从内置材料库里挑，可能包含你没有的，结果会标「需购买」。",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                )
-            } else {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    inventory.forEach { item ->
-                        FilterChip(
-                            selected = item.id in vm.selected,
-                            onClick = { vm.toggleItem(item.id) },
-                            label = { Text(item.name) },
-                        )
-                    }
-                    if (inventory.isEmpty()) {
-                        Text("酒柜还是空的，可以切到「AI 帮我选材料」。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "缺料补货",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp,
-                        modifier = Modifier.width(64.dp),
+            Text(
+                if (vm.aiSelectsMaterials) {
+                    "AI 会从酒柜里有货的材料中搭配；勾选的材料作为「必须用到」。"
+                } else {
+                    "只使用你勾选的材料。"
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                inventory.forEach { item ->
+                    FilterChip(
+                        selected = item.id in vm.selected,
+                        onClick = { vm.toggleItem(item.id) },
+                        label = { Text(item.name) },
                     )
-                    listOf(0 to "仅现有", 1 to "补 1 样", 2 to "补 2 样").forEach { (value, label) ->
-                        FilterChip(
-                            selected = vm.purchaseLimit == value,
-                            onClick = { vm.updatePurchaseLimit(value) },
-                            label = { Text(label) },
-                            modifier = Modifier.padding(end = 6.dp),
-                        )
-                    }
+                }
+                if (inventory.isEmpty()) {
+                    Text("酒柜是空的，先去添加材料。", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -192,38 +174,9 @@ fun AiScreen(
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "温度",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    modifier = Modifier.width(64.dp),
-                )
-                listOf("不限", "冷饮", "热饮").forEach { value ->
-                    FilterChip(
-                        selected = vm.temperature == value,
-                        onClick = { vm.updateTemperature(value) },
-                        label = { Text(value) },
-                        modifier = Modifier.padding(end = 6.dp),
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CUP_CAPACITY_PRESETS.forEach { ml ->
-                    FilterChip(
-                        selected = vm.cupMl == ml,
-                        onClick = { vm.updateCupMl(ml) },
-                        label = { Text("$ml ml") },
-                    )
-                }
-                Text("量杯/容器容量", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
             var cupText by remember(vm.cupMl) { mutableStateOf(vm.cupMl.toString()) }
             Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -235,7 +188,7 @@ fun AiScreen(
                     },
                     label = { Text("量杯容量 ml") },
                     singleLine = true,
-                    modifier = Modifier.width(130.dp),
+                    modifier = Modifier.width(150.dp),
                 )
                 Text("刻度", fontSize = 12.sp)
                 listOf(10, 20, 25, 50).forEach { tick ->
@@ -245,29 +198,6 @@ fun AiScreen(
                         label = { Text("$tick") },
                     )
                 }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "设备",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    modifier = Modifier.width(64.dp),
-                )
-                AI_TOOLS.forEach { tool ->
-                    FilterChip(
-                        selected = tool in vm.tools && vm.temperature != "热饮",
-                        onClick = { vm.toggleTool(tool) },
-                        enabled = vm.temperature != "热饮",
-                        label = { Text(tool) },
-                        modifier = Modifier.padding(end = 6.dp),
-                    )
-                }
-                Text("不勾选则禁用对应做法", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            when {
-                vm.temperature == "热饮" -> Hint("热饮模式：将禁用摇和/料理机、冰与气泡材料")
-                vm.alcoholCap == 0 -> Hint("无酒精模式：不会使用任何含酒精材料")
-                vm.purchaseLimit > 0 -> Hint("允许补 ${vm.purchaseLimit} 样材料，AI 会标注「需补货」")
             }
 
             SectionTitle("风味偏好（不满足不会作废）")
@@ -290,30 +220,13 @@ fun AiScreen(
                     )
                 }
             }
-            TagRow("香气", AROMA_TAGS, vm.aromaTags) { vm.toggleAroma(it) }
             TagRow("口感", MOUTHFEEL_TAGS, vm.mouthfeelTags) { vm.toggleMouthfeel(it) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "复杂度",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    modifier = Modifier.width(64.dp),
-                )
-                listOf("不限", "简单", "中等", "复杂").forEach { value ->
-                    FilterChip(
-                        selected = vm.complexity == value,
-                        onClick = { vm.updateComplexity(value) },
-                        label = { Text(value) },
-                        modifier = Modifier.padding(end = 6.dp),
-                    )
-                }
-            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "场景",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
-                    modifier = Modifier.width(64.dp),
+                    modifier = Modifier.width(48.dp),
                 )
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     SCENES.forEach { value ->
@@ -426,11 +339,6 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun Hint(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-}
-
-@Composable
 private fun SliderRow(label: String, value: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -521,6 +429,17 @@ private fun ExcludeDialog(
     )
 }
 
+private fun candidateRatio(candidate: AiCandidate): String {
+    val items = candidate.ingredients.filter { it.role != "装饰" && (it.amount ?: 0.0) > 0 }.take(4)
+    if (items.isEmpty()) return ""
+    val base = items.minOf { it.amount ?: 0.0 }
+    if (base <= 0.0) return ""
+    return items.joinToString(" : ") { ing ->
+        val value = (ing.amount ?: 0.0) / base
+        "${ing.name} ${if (value % 1.0 == 0.0) value.toInt().toString() else "%.1f".format(value)}"
+    }
+}
+
 @Composable
 private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -> Unit) {
     Card(
@@ -542,11 +461,10 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
             nonGarnish <= 5 -> "中等"
             else -> "复杂"
         }
-        val sparkling = candidate.ingredients.any { ing ->
-            listOf("气泡", "苏打", "汤力", "可乐", "香槟", "汽水").any { word -> word in ing.name }
-        }
+        val hasIce = candidate.ingredients.any { it.name.contains("冰") } ||
+            candidate.ice?.contains("冰") == true
+        val temperature = if (hasIce) "冷饮" else "常温"
         val lengthLabel = if (totalMl >= 150) "长饮" else "短饮"
-        val sparkleLabel = if (sparkling) " · 有气泡" else ""
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(candidate.name, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
@@ -568,9 +486,6 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
                 Row(Modifier.fillMaxWidth()) {
                     Text(ing.name, modifier = Modifier.weight(1f), fontSize = 13.sp)
                     Text(amount, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (ing.needsPurchase) {
-                        Text("  需购买", fontSize = 11.sp, color = MaterialTheme.colorScheme.tertiary)
-                    }
                 }
             }
             Text(
@@ -582,7 +497,7 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
                 fontSize = 12.sp,
             )
             Text(
-                text = "成品约 ${"%.0f".format(totalMl)} ml · $complexity · $lengthLabel$sparkleLabel",
+                text = "成品约 ${"%.0f".format(totalMl)} ml · $complexity · $lengthLabel · $temperature",
                 color = MaterialTheme.colorScheme.secondary,
                 fontSize = 11.sp,
             )
@@ -616,17 +531,6 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
             }
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("保存到配方库") }
         }
-    }
-}
-
-private fun candidateRatio(candidate: AiCandidate): String {
-    val items = candidate.ingredients.filter { it.role != "装饰" && (it.amount ?: 0.0) > 0 }.take(4)
-    if (items.isEmpty()) return ""
-    val base = items.minOf { it.amount ?: 0.0 }
-    if (base <= 0.0) return ""
-    return items.joinToString(" : ") { ing ->
-        val value = (ing.amount ?: 0.0) / base
-        "${ing.name} ${if (value % 1.0 == 0.0) value.toInt().toString() else "%.1f".format(value)}"
     }
 }
 

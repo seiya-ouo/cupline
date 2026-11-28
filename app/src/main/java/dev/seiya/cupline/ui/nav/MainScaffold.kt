@@ -58,9 +58,9 @@ object Routes {
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
+    Tab(Routes.AI, "AI", Icons.Filled.AutoAwesome),
     Tab(Routes.BAR, "酒柜", Icons.Filled.LocalBar),
     Tab(Routes.RECIPES, "配方", Icons.Filled.MenuBook),
-    Tab(Routes.AI, "AI", Icons.Filled.AutoAwesome),
     Tab(Routes.ME, "我的", Icons.Filled.Person),
 )
 
@@ -99,7 +99,7 @@ fun MainScaffold(container: AppContainer) {
         ) {
         NavHost(
             navController = nav,
-            startDestination = Routes.BAR,
+            startDestination = Routes.AI,
             modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight(),
         ) {
             composable(Routes.BAR) { BarScreen(container, nav) }
