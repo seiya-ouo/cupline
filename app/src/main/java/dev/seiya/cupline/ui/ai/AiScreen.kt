@@ -50,7 +50,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.core.ai.AI_TOOLS
 import dev.seiya.cupline.core.ai.AiCandidate
-import dev.seiya.cupline.core.ai.AiCups
+import dev.seiya.cupline.core.ai.CUP_CAPACITY_PRESETS
 import dev.seiya.cupline.core.ai.TASTE_KEYS
 import dev.seiya.cupline.core.ai.TASTE_LABELS
 import dev.seiya.cupline.data.local.InventoryItemEntity
@@ -193,13 +193,14 @@ fun AiScreen(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                AiCups.presets.forEach { cup ->
+                CUP_CAPACITY_PRESETS.forEach { ml ->
                     FilterChip(
-                        selected = vm.cupName == cup.name,
-                        onClick = { vm.updateCup(cup.name, cup.ml) },
-                        label = { Text("${cup.name} ${cup.ml}") },
+                        selected = vm.cupMl == ml,
+                        onClick = { vm.updateCupMl(ml) },
+                        label = { Text("$ml ml") },
                     )
                 }
+                Text("量杯/容器容量", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             var cupText by remember(vm.cupMl) { mutableStateOf(vm.cupMl.toString()) }
             Row(
@@ -212,7 +213,7 @@ fun AiScreen(
                         cupText = input.filter { it.isDigit() }.take(3)
                         cupText.toIntOrNull()?.let { vm.updateCupMl(it) }
                     },
-                    label = { Text("杯量 ml") },
+                    label = { Text("量杯容量 ml") },
                     singleLine = true,
                     modifier = Modifier.width(130.dp),
                 )
@@ -242,22 +243,6 @@ fun AiScreen(
                     )
                 }
                 Text("不勾选则禁用对应做法", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "材料数",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    modifier = Modifier.width(64.dp),
-                )
-                listOf(0 to "不限", 4 to "≤4 种", 6 to "≤6 种").forEach { (value, label) ->
-                    FilterChip(
-                        selected = vm.maxIngredients == value,
-                        onClick = { vm.updateMaxIngredients(value) },
-                        label = { Text(label) },
-                        modifier = Modifier.padding(end = 6.dp),
-                    )
-                }
             }
             when {
                 vm.temperature == "热饮" -> Hint("热饮模式：将禁用摇和/料理机、冰与气泡材料")
@@ -383,14 +368,14 @@ fun AiScreen(
             vm.candidates.forEach { candidate ->
                 CandidateCard(
                     candidate = candidate,
-                    cupLabel = "${vm.cupMl} ml 杯 · 每 ${vm.cupTickMl} ml 一格",
+                    cupLabel = "量杯 ${vm.cupMl} ml · 每 ${vm.cupTickMl} ml 一格",
                 ) { vm.save(candidate) }
             }
 
             if (vm.candidates.isEmpty() && vm.fallback.isNotEmpty()) {
                 SectionTitle("本地推荐（按你的酒柜匹配度）")
-                vm.fallback.forEach { (recipe, coverage) ->
-                    LocalRecommendation(recipe, coverage) { onOpenRecipe(recipe.id) }
+                vm.fallback.forEach { local ->
+                    LocalRecommendationCard(local) { onOpenRecipe(local.recipe.id) }
                 }
             }
 
@@ -571,7 +556,6 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
             Text(
                 text = listOfNotNull(
                     candidate.method.uppercase(),
-                    candidate.glass,
                     candidate.abv?.let { "约 ${it.toInt()}%" },
                 ).joinToString(" · "),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -582,6 +566,14 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
                 color = MaterialTheme.colorScheme.secondary,
                 fontSize = 11.sp,
             )
+            val ratio = candidateRatio(candidate)
+            if (ratio.isNotBlank()) {
+                Text(
+                    text = "推荐比例：$ratio",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 11.sp,
+                )
+            }
             Text(cupLabel, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
             candidate.steps.forEachIndexed { index, step ->
                 Text("${index + 1}. $step", fontSize = 13.sp)
@@ -607,8 +599,19 @@ private fun CandidateCard(candidate: AiCandidate, cupLabel: String, onSave: () -
     }
 }
 
+private fun candidateRatio(candidate: AiCandidate): String {
+    val items = candidate.ingredients.filter { it.role != "装饰" && (it.amount ?: 0.0) > 0 }.take(4)
+    if (items.isEmpty()) return ""
+    val base = items.minOf { it.amount ?: 0.0 }
+    if (base <= 0.0) return ""
+    return items.joinToString(" : ") { ing ->
+        val value = (ing.amount ?: 0.0) / base
+        "${ing.name} ${if (value % 1.0 == 0.0) value.toInt().toString() else "%.1f".format(value)}"
+    }
+}
+
 @Composable
-private fun LocalRecommendation(recipe: RecipeEntity, coverage: Double, onClick: () -> Unit) {
+private fun LocalRecommendationCard(local: LocalRecommendation, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -616,13 +619,20 @@ private fun LocalRecommendation(recipe: RecipeEntity, coverage: Double, onClick:
     ) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(recipe.name, fontWeight = FontWeight.Medium)
-                recipe.tagline?.let {
+                Text(local.recipe.name, fontWeight = FontWeight.Medium)
+                local.recipe.tagline?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                }
+                if (local.ratio.isNotBlank()) {
+                    Text(
+                        "参考比例：${local.ratio}",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 11.sp,
+                    )
                 }
             }
             Text(
-                "匹配 ${(coverage * 100).toInt()}%",
+                "匹配 ${(local.coverage * 100).toInt()}%",
                 color = MaterialTheme.colorScheme.secondary,
                 fontSize = 12.sp,
             )

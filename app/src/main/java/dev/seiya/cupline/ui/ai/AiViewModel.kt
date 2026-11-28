@@ -48,11 +48,7 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var tools by mutableStateOf(setOf("摇壶", "料理机"))
         private set
-    var maxIngredients by mutableIntStateOf(0)
-        private set
-    var cupName by mutableStateOf("高球杯")
-        private set
-    var cupMl by mutableIntStateOf(300)
+    var cupMl by mutableIntStateOf(500)
         private set
     var cupTickMl by mutableIntStateOf(25)
         private set
@@ -85,7 +81,7 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var candidates by mutableStateOf<List<AiCandidate>>(emptyList())
         private set
-    var fallback by mutableStateOf<List<Pair<RecipeEntity, Double>>>(emptyList())
+    var fallback by mutableStateOf<List<LocalRecommendation>>(emptyList())
         private set
     var savedMessage by mutableStateOf<String?>(null)
         private set
@@ -134,11 +130,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     }
     fun toggleTool(value: String) {
         tools = if (value in tools) tools - value else tools + value
-    }
-    fun updateMaxIngredients(value: Int) { maxIngredients = value }
-    fun updateCup(name: String, ml: Int) {
-        cupName = name
-        cupMl = ml.coerceIn(80, 900)
     }
     fun updateCupMl(value: Int) { cupMl = value.coerceIn(80, 900) }
     fun updateCupTick(value: Int) { cupTickMl = value.coerceIn(5, 100) }
@@ -190,8 +181,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 alcoholCap = alcoholCap,
                 temperature = temperature,
                 tools = tools.toList(),
-                maxIngredients = maxIngredients,
-                cupName = cupName,
                 cupMl = cupMl,
                 cupTickMl = cupTickMl,
                 sweetness = sweetness,
@@ -260,16 +249,34 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    private suspend fun localFallback(): List<Pair<RecipeEntity, Double>> {
+    private suspend fun localFallback(): List<LocalRecommendation> {
         val stockNames = inventory.value.filter { it.inStock }.map { it.name }.toSet()
         if (stockNames.isEmpty()) return emptyList()
         val recipes = container.recipeRepository.observeRecipes().first()
         return recipes.mapNotNull { recipe ->
             val items = container.recipeRepository.itemsOf(recipe.id)
                 .filter { it.role != "装饰" && !it.optional }
-            if (items.isEmpty()) null
-            else recipe to items.count { it.nameSnapshot in stockNames }.toDouble() / items.size
-        }.sortedByDescending { it.second }.take(5)
+            if (items.isEmpty()) {
+                null
+            } else {
+                LocalRecommendation(
+                    recipe = recipe,
+                    coverage = items.count { it.nameSnapshot in stockNames }.toDouble() / items.size,
+                    ratio = ratioOf(items),
+                )
+            }
+        }.sortedByDescending { it.coverage }.take(5)
+    }
+
+    private fun ratioOf(items: List<RecipeItemEntity>): String {
+        val withAmount = items.filter { (it.amount ?: 0.0) > 0 }.take(4)
+        if (withAmount.isEmpty()) return ""
+        val base = withAmount.minOf { it.amount ?: 0.0 }
+        if (base <= 0.0) return ""
+        return withAmount.joinToString(" : ") { item ->
+            val value = (item.amount ?: 0.0) / base
+            "${item.nameSnapshot} ${if (value % 1.0 == 0.0) value.toInt().toString() else "%.1f".format(value)}"
+        }
     }
 
     companion object {
@@ -277,3 +284,9 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
             viewModelFactory { initializer { AiViewModel(container) } }
     }
 }
+
+data class LocalRecommendation(
+    val recipe: RecipeEntity,
+    val coverage: Double,
+    val ratio: String,
+)

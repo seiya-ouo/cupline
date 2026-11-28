@@ -82,8 +82,17 @@ object AiResponseParser {
                     "tsp", "barspoon" -> (amount ?: 0.0) * 5
                     else -> amount ?: 0.0
                 }
-                if (role != "装饰" && ml != 0.0 && (ml < 1 || ml > 120)) {
+                val ingredientAbv = inventory[ingName]
+                val maxMl = if (role == "基酒" || (ingredientAbv != null && ingredientAbv > 0)) 120.0 else 400.0
+                if (role != "装饰" && ml != 0.0 && (ml < 1 || ml > maxMl)) {
                     errors += "$prefix「$ingName」用量 ${"%.1f".format(ml)} ml 超范围"
+                }
+                val inInventory = ingName in inventory
+                if (!inInventory && !needsPurchase) {
+                    errors += "$prefix「$ingName」不在酒柜且未标补货"
+                }
+                if (inInventory && needsPurchase) {
+                    errors += "$prefix「$ingName」已在酒柜，不应标补货"
                 }
                 if (fromInventory && inventory.isNotEmpty() && ingName !in inventory) {
                     errors += "$prefix「$ingName」标为已有，但不在酒柜里"
@@ -167,11 +176,6 @@ object AiResponseParser {
             if (prefs.cupMl > 0 && finalMl > prefs.cupMl * 1.05) {
                 errors += "$prefix 成品 ${"%.0f".format(finalMl)} ml 超过杯量 ${prefs.cupMl} ml"
             }
-            val nonGarnish = ingredients.count { it.role != "装饰" }
-            if (prefs.maxIngredients > 0 && nonGarnish > prefs.maxIngredients) {
-                errors += "$prefix 材料 $nonGarnish 种，超过上限 ${prefs.maxIngredients}"
-            }
-
             if (ingredients.isEmpty()) errors += "$prefix 没有材料"
 
             if (!name.isNullOrBlank() && ingredients.isNotEmpty()) {

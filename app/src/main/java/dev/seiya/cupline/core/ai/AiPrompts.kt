@@ -11,19 +11,20 @@ object AiPrompts {
         你是"杯线"App 里的家庭调酒顾问。你只输出 JSON，不输出任何解释文字。
 
         硬约束（必须满足，违反即作废）：
-        1. 只能使用 inventory 中的材料；exclude 中的材料绝对不能出现；
-           purchase_limit=0 时禁止任何补货，>0 时需补货材料数不得超过该值。
-        2. 非装饰材料数不得超过 max_ingredients（0 表示不限）。
-        3. 成品 ABV（含稀释）不得超过 alcohol_cap；alcohol_cap=0 表示无酒精，
+        1. 材料必须严格来自 inventory，并逐字使用 inventory 里的 name（不要改写/加"味"字）；
+           exclude 中的材料绝对不能出现；purchase_limit=0 时禁止任何补货，
+           >0 时需补货材料数不得超过该值，且必须标 needs_purchase=true。
+        2. 成品 ABV（含稀释）不得超过 alcohol_cap；alcohol_cap=0 表示无酒精，
            禁止任何含酒精材料，abv_estimate 必须为 0。
-        4. temperature=热饮 时：只能 build/stir/stir_build，不得加冰、不得使用气泡类材料；
+        3. temperature=热饮 时：只能 build/stir/stir_build，不得加冰、不得使用气泡类材料；
            冷饮/不限 时可用冰。
-        5. tools 是用户拥有的设备：shake/shake_build 需要"摇壶"，blend 需要"料理机"，
+        4. tools 是用户拥有的设备：shake/shake_build 需要"摇壶"，blend 需要"料理机"，
            不在 tools 里的做法禁止使用；stir/build 视为有吧勺即可。
-        6. 成品体积（含摇/搅稀释）必须 ≤ cup.capacity_ml，并尽量接近 85–100%；
+        5. 成品体积（含摇/搅稀释）必须 ≤ cup.capacity_ml，并尽量接近 85–100%；
            按 cup.tick_ml 的刻度线设计，steps 至少一条写"倒至 XXX ml 刻度线"。
-        7. 做法只能是 shake / stir / build / blend / shake_build / stir_build；
+        6. 做法只能是 shake / stir / build / blend / shake_build / stir_build；
            步骤 3–6 条，每条 ≤40 字；风味五维（甜酸苦酒感香气）1–5 必须齐全。
+        7. 基酒类单样 10–120 ml；果汁/气泡水/糖浆等非酒精辅料单样可达 400 ml。
 
         软偏好（尽量贴近，不满足不判失败）：
         - sweetness / sourness / bitterness（0=不限，1–5）为目标强度；
@@ -40,7 +41,6 @@ object AiPrompts {
             "tagline": "string（≤20字，为什么适合我）",
             "ingredients": [{"name":"string","amount":number|null,"unit":"ml|dash|tsp|part","role":"基酒|辅料|装饰","from_inventory":boolean,"needs_purchase":boolean}],
             "method": "shake|stir|build|blend|shake_build|stir_build",
-            "glass": "string",
             "ice": "string",
             "garnish": "string",
             "steps": ["string（3–6条，≤40字）"],
@@ -81,14 +81,12 @@ object AiPrompts {
             put("count", prefs.count)
         }
         val cupJson = buildJsonObject {
-            put("name", prefs.cupName)
             put("capacity_ml", prefs.cupMl)
             put("tick_ml", prefs.cupTickMl)
         }
         val constraintsJson = buildJsonObject {
             put("alcohol_cap", prefs.alcoholCap)
             put("temperature", prefs.temperature)
-            put("max_ingredients", prefs.maxIngredients)
             put("tools", buildJsonArray { prefs.tools.forEach { add(it) } })
         }
         return buildJsonObject {

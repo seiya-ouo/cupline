@@ -21,9 +21,7 @@ data class AiPrefs(
     val alcoholCap: Int = 100,           // 0=无酒精，10 / 20 / 100
     val temperature: String = "不限",     // 冷饮 / 热饮 / 不限
     val tools: List<String> = listOf("摇壶", "料理机"),
-    val maxIngredients: Int = 0,         // 0=不限；非装饰材料上限
-    val cupName: String = "高球杯",
-    val cupMl: Int = 300,
+    val cupMl: Int = 500,                // 量杯/容器容量
     val cupTickMl: Int = 25,
 
     // 软偏好
@@ -40,20 +38,7 @@ data class AiPrefs(
     val count: Int = 3,
 )
 
-data class AiCup(val name: String, val ml: Int)
-
-object AiCups {
-    val presets = listOf(
-        AiCup("高球杯", 300),
-        AiCup("柯林杯", 350),
-        AiCup("洛克杯", 300),
-        AiCup("马天尼杯", 150),
-        AiCup("玛格丽特杯", 200),
-        AiCup("飓风杯", 450),
-        AiCup("香槟杯", 200),
-        AiCup("咖啡杯", 250),
-    )
-}
+val CUP_CAPACITY_PRESETS = listOf(300, 500, 700)
 
 data class AiIngredient(
     val name: String,

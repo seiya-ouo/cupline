@@ -164,4 +164,39 @@ class AiResponseParserTest {
         assertFalse(result.ok)
         assertTrue(result.errors.any { "超过上限" in it })
     }
+
+    @Test
+    fun large_mixer_amount_is_allowed() {
+        val body = """
+            {
+              "name": "苏打金酒",
+              "ingredients": [
+                {"name": "金酒", "amount": 45, "unit": "ml", "role": "基酒", "from_inventory": true, "needs_purchase": false},
+                {"name": "苏打水", "amount": 300, "unit": "ml", "role": "辅料", "from_inventory": true, "needs_purchase": false}
+              ],
+              "method": "build",
+              "ice": "满冰",
+              "steps": ["加冰", "倒金酒", "补苏打水至刻度线"],
+              "taste": {"sweet": 1, "sour": 1, "bitter": 1, "boozy": 2, "aroma": 2},
+              "abv_estimate": 5
+            }
+        """.trimIndent()
+        val prefs = AiPrefs(count = 2, cupMl = 500)
+        val result = AiResponseParser.parse(payload(body, body), inventory + "苏打水", prefs)
+        assertTrue(result.ok)
+    }
+
+    @Test
+    fun material_outside_inventory_without_purchase_fails() {
+        val body = payload(recipe(), recipe()).replace(
+            "\"name\": \"金酒\"",
+            "\"name\": \"龙舌兰\"",
+        ).replace(
+            "\"from_inventory\": true",
+            "\"from_inventory\": false",
+        )
+        val result = AiResponseParser.parse(body, inventory, AiPrefs(count = 2))
+        assertFalse(result.ok)
+        assertTrue(result.errors.any { "不在酒柜" in it || "未标补货" in it })
+    }
 }
