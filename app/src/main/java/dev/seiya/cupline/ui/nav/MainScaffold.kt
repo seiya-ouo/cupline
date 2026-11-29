@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -29,8 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -65,7 +65,6 @@ import dev.seiya.cupline.ui.me.ThemeSettingsScreen
 import dev.seiya.cupline.ui.recipes.RecipeDetailScreen
 import dev.seiya.cupline.ui.recipes.RecipeEditScreen
 import dev.seiya.cupline.ui.recipes.RecipesScreen
-import kotlinx.coroutines.delay
 
 object Routes {
     const val AI = "ai"
@@ -97,14 +96,8 @@ private val tabs = listOf(
 fun MainScaffold(container: AppContainer) {
     val nav = rememberNavController()
     val hazeState = remember { HazeState() }
-    var hazeEnabled by remember { mutableStateOf(true) }
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
-    LaunchedEffect(currentRoute) {
-        hazeEnabled = false
-        delay(220)
-        hazeEnabled = true
-    }
     val showDock = tabs.any { it.route == currentRoute }
 
     Box(Modifier.fillMaxSize()) {
@@ -214,7 +207,6 @@ fun MainScaffold(container: AppContainer) {
         if (showDock) {
             CuplineDock(
                 hazeState = hazeState,
-                hazeEnabled = hazeEnabled,
                 currentRoute = currentRoute,
                 onSelect = { route ->
                     nav.navigate(route) {
@@ -235,7 +227,6 @@ fun MainScaffold(container: AppContainer) {
 @Composable
 private fun CuplineDock(
     hazeState: HazeState,
-    hazeEnabled: Boolean,
     currentRoute: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -246,6 +237,9 @@ private fun CuplineDock(
         blurRadius = 16.dp,
         noiseFactor = 0f,
     )
+    val hazeModifier = Modifier.hazeEffect(state = hazeState, style = hazeStyle) {
+        inputScale = HazeInputScale.Fixed(0.5f)
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -256,17 +250,10 @@ private fun CuplineDock(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(
-                    if (hazeEnabled) {
-                        Modifier.hazeEffect(state = hazeState, style = hazeStyle) {
-                            inputScale = HazeInputScale.Fixed(0.5f)
-                        }
-                    } else {
-                        Modifier
-                    },
-                ),
+                .clip(RoundedCornerShape(30.dp))
+                .then(hazeModifier),
             shape = RoundedCornerShape(30.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = if (hazeEnabled) 0.68f else 0.9f),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.68f),
             border = BorderStroke(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f),
@@ -295,26 +282,20 @@ private fun CuplineDock(
                         animationSpec = tween(220),
                         label = "dockTint",
                     )
-                    Column(
+                    Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(24.dp))
+                            .height(46.dp)
+                            .clip(RoundedCornerShape(23.dp))
                             .background(dockBg)
-                            .clickable { onSelect(tab.route) }
-                            .padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                            .clickable { onSelect(tab.route) },
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
+                            modifier = Modifier.size(24.dp),
                             imageVector = tab.icon,
                             contentDescription = tab.label,
                             tint = dockTint,
-                        )
-                        Text(
-                            text = tab.label,
-                            fontSize = 11.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = dockTint,
                         )
                     }
                 }
