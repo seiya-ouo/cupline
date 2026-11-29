@@ -1,21 +1,26 @@
 package dev.seiya.cupline.ui.bar
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -41,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.seiya.cupline.AppContainer
+import dev.seiya.cupline.data.local.InventoryItemEntity
 import dev.seiya.cupline.ui.util.IngredientCategories
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -135,48 +141,84 @@ fun MaterialPickerScreen(container: AppContainer, onBack: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                LazyColumn(Modifier.fillMaxSize()) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     items(filtered, key = { it.id }) { item ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = item.inStock) {
-                                    vm.toggle(item.id)
-                                }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = item.id in selected,
-                                onCheckedChange = { vm.toggle(item.id) },
-                                enabled = item.inStock,
-                            )
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    item.name,
-                                    fontWeight = if (item.id in selected) FontWeight.Medium
-                                    else FontWeight.Normal,
-                                    color = if (item.inStock) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                )
-                                val sub = buildString {
-                                    append(item.category)
-                                    item.abv?.takeIf { it > 0 }?.let { append(" · ${it.toInt()}%") }
-                                    if (!item.inStock) append(" · 缺货")
-                                }
-                                Text(
-                                    sub,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 12.sp,
-                                )
-                            }
-                        }
+                        MaterialGridCard(
+                            item = item,
+                            selected = item.id in selected,
+                            onToggle = { vm.toggle(item.id) },
+                        )
                     }
-                    item { Spacer(Modifier.padding(bottom = 12.dp)) }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MaterialGridCard(
+    item: InventoryItemEntity,
+    selected: Boolean,
+    onToggle: () -> Unit,
+) {
+    Card(
+        onClick = onToggle,
+        enabled = item.inStock,
+        shape = RoundedCornerShape(16.dp),
+        border = if (selected) {
+            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        },
+        colors = CardDefaults.cardColors(
+            containerColor = when {
+                selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                else -> MaterialTheme.colorScheme.surface
+            },
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 96.dp)
+                .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = item.name,
+                    modifier = Modifier.weight(1f),
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = 14.sp,
+                    maxLines = 2,
+                )
+                Checkbox(
+                    checked = selected,
+                    onCheckedChange = { onToggle() },
+                    enabled = item.inStock,
+                )
+            }
+            Text(
+                text = buildString {
+                    append(item.category)
+                    item.abv?.takeIf { it > 0 }?.let { append(" · ${it.toInt()}%") }
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+            )
+            if (!item.inStock) {
+                Text(
+                    "缺货",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 11.sp,
+                )
             }
         }
     }
