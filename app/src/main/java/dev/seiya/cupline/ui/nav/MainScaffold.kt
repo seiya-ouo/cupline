@@ -47,9 +47,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.materials.HazeMaterials
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.ui.ai.AiScreen
 import dev.seiya.cupline.ui.ai.AiSettingsScreen
@@ -214,24 +215,30 @@ private fun CuplineDock(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val hazeStyle = HazeStyle(
+        backgroundColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+        tint = HazeTint(MaterialTheme.colorScheme.surface.copy(alpha = 0.22f)),
+        blurRadius = 28.dp,
+        noiseFactor = 0.02f,
+    )
     Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 22.dp, vertical = 10.dp),
+            .padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 30.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .hazeEffect(state = hazeState, style = HazeMaterials.ultraThin()),
+                .hazeEffect(state = hazeState, style = hazeStyle),
             shape = RoundedCornerShape(30.dp),
-            color = Color.Transparent,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.68f),
             border = BorderStroke(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f),
             ),
-            shadowElevation = 16.dp,
+            shadowElevation = 0.dp,
             tonalElevation = 0.dp,
         ) {
             Row(
