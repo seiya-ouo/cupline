@@ -62,6 +62,7 @@ import androidx.navigation.NavController
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.core.flavor.FlavorAxis
 import dev.seiya.cupline.core.flavor.FlavorProfile
+import dev.seiya.cupline.core.flavor.FlavorRules
 import dev.seiya.cupline.data.remote.AiClient
 import dev.seiya.cupline.data.local.IngredientDictEntity
 import dev.seiya.cupline.data.local.InventoryItemEntity
@@ -604,17 +605,29 @@ private fun InventoryEditDialog(
                             }
                         }
                     }
-                    Text(
-                        "来源：${current.sourceLabel()} · 置信 ${
-                            when (current.confidence) {
-                                "high" -> "高"
-                                "medium" -> "中"
-                                else -> "低"
-                            }
-                        }",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.sp,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "来源：${current.sourceLabel()} · 置信 ${
+                                when (current.confidence) {
+                                    "high" -> "高"
+                                    "medium" -> "中"
+                                    else -> "低"
+                                }
+                            }",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp,
+                        )
+                        if (current.source != "rule") {
+                            TextButton(
+                                onClick = {
+                                    scope.launch {
+                                        container.flavorRepository.reset(name.trim())
+                                        flavor = FlavorRules.infer(name.trim(), category)
+                                    }
+                                },
+                            ) { Text("恢复规则判断", fontSize = 11.sp) }
+                        }
+                    }
                 }
                 flavorMessage?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
