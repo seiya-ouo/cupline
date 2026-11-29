@@ -156,35 +156,8 @@ fun AiScreen(
                 )
             } else {
                 val aggregate = aggregateFlavors(selectedFlavors.map { it.profile })
-                SectionTitle("所选材料风味")
-                if (aggregate.axes.isEmpty()) {
-                    Text(
-                        if (selectedNames.isEmpty()) "选择材料后在这里显示它们的主要风味。"
-                        else "所选材料暂未识别风味，可在酒柜 → 编辑材料里手动校准。",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp,
-                    )
-                } else {
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        FlavorAxis.entries.forEach { axis ->
-                            aggregate.axes[axis]?.takeIf { it >= 2 }?.let { value ->
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                ) {
-                                    Text(
-                                        "${axis.label} $value",
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        fontSize = 12.sp,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                val selectedStock = inventory.filter { it.id in selected }
+                val hasAlcoholicSelection = selectedStock.any { (it.abv ?: 0.0) > 0.0 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -215,25 +188,71 @@ fun AiScreen(
                 }
             }
 
-            SectionTitle("风味偏好（不满足不会作废）")
-            SliderRow("甜度", vm.sweetness, vm::updateSweetness)
-            SliderRow("酸度", vm.sourness, vm::updateSourness)
-            SliderRow("苦度", vm.bitterness, vm::updateBitterness)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionTitle("风味（来自所选材料）")
+            if (aggregate.axes.isEmpty()) {
                 Text(
-                    "酒感",
+                    "所选材料暂未识别风味，可在酒柜 → 编辑材料里校准。",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
-                    modifier = Modifier.width(48.dp),
                 )
-                listOf("低", "中", "高").forEach { value ->
-                    FilterChip(
-                        selected = vm.booziness == value,
-                        onClick = { vm.updateBooziness(value) },
-                        label = { Text(value) },
-                        modifier = Modifier.padding(end = 6.dp),
-                    )
+            } else {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    FlavorAxis.entries.forEach { axis ->
+                        aggregate.axes[axis]?.takeIf { it >= 2 }?.let { value ->
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                            ) {
+                                Text(
+                                    "${axis.label} $value",
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    fontSize = 12.sp,
+                                )
+                            }
+                        }
+                    }
                 }
+            }
+            Text(
+                "风味由所选材料决定；想调整就更换材料，或在酒柜里修改材料风味画像。",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+            )
+
+            if (vm.alcoholCap == 0 && hasAlcoholicSelection) {
+                Text(
+                    "所选材料含酒精，与「无酒精」冲突；请换材料或调整酒精上限。",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 11.sp,
+                )
+            }
+
+            if (vm.alcoholCap > 0 && hasAlcoholicSelection) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "酒感",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        modifier = Modifier.width(48.dp),
+                    )
+                    listOf("低", "中", "高").forEach { value ->
+                        FilterChip(
+                            selected = vm.booziness == value,
+                            onClick = { vm.updateBooziness(value) },
+                            label = { Text(value) },
+                            modifier = Modifier.padding(end = 6.dp),
+                        )
+                    }
+                }
+            } else if (vm.alcoholCap == 0) {
+                Text(
+                    "无酒精模式：不显示酒感。",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp,
+                )
             }
             TagRow("口感", MOUTHFEEL_TAGS, vm.mouthfeelTags) { vm.toggleMouthfeel(it) }
             Row(verticalAlignment = Alignment.CenterVertically) {

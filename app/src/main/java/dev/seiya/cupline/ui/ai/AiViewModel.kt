@@ -163,19 +163,25 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
             }
             val mustUse = if (aiSelectsMaterials) selectedItems.map { it.name } else emptyList()
 
+            val auto = aiSelectsMaterials
             val prefs = AiPrefs(
                 aiSelectsMaterials = aiSelectsMaterials,
                 mustUse = mustUse,
-                exclude = exclude.toList(),
+                exclude = if (auto) emptyList() else exclude.toList(),
                 alcoholCap = alcoholCap,
                 cupMl = cupMl.value,
-                sweetness = sweetness,
-                sourness = sourness,
-                bitterness = bitterness,
-                booziness = booziness,
-                mouthfeelTags = mouthfeelTags.toList(),
-                scene = scene,
-                count = count,
+                // 自选模式的风味完全由材料画像决定；AI 推荐模式不显示调节项
+                sweetness = 0,
+                sourness = 0,
+                bitterness = 0,
+                booziness = when {
+                    alcoholCap == 0 -> "低"
+                    auto -> "中"
+                    else -> booziness
+                },
+                mouthfeelTags = if (auto) emptyList() else mouthfeelTags.toList(),
+                scene = if (auto) "独饮" else scene,
+                count = if (auto) 3 else count,
             )
             val flavorByName = useItems.associate { item ->
                 item.name to container.flavorRepository.profile(item.name, item.category)
