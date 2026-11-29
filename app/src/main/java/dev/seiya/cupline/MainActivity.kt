@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by container.settingsRepository.themeMode
                 .collectAsStateWithLifecycle(initialValue = "dark")
             val accentMode by container.settingsRepository.accentMode
-                .collectAsStateWithLifecycle(initialValue = "orange")
+                .collectAsStateWithLifecycle(initialValue = "amber")
             CuplineTheme(mode = themeMode, accent = accentMode) {
                 CuplineRoot(container)
             }

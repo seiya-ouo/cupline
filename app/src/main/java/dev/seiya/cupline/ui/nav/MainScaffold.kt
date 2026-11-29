@@ -1,10 +1,10 @@
 package dev.seiya.cupline.ui.nav
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -29,7 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +49,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -61,6 +65,7 @@ import dev.seiya.cupline.ui.me.ThemeSettingsScreen
 import dev.seiya.cupline.ui.recipes.RecipeDetailScreen
 import dev.seiya.cupline.ui.recipes.RecipeEditScreen
 import dev.seiya.cupline.ui.recipes.RecipesScreen
+import kotlinx.coroutines.delay
 
 object Routes {
     const val AI = "ai"
@@ -92,8 +97,14 @@ private val tabs = listOf(
 fun MainScaffold(container: AppContainer) {
     val nav = rememberNavController()
     val hazeState = remember { HazeState() }
+    var hazeEnabled by remember { mutableStateOf(true) }
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
+    LaunchedEffect(currentRoute) {
+        hazeEnabled = false
+        delay(220)
+        hazeEnabled = true
+    }
     val showDock = tabs.any { it.route == currentRoute }
 
     Box(Modifier.fillMaxSize()) {
@@ -109,16 +120,16 @@ fun MainScaffold(container: AppContainer) {
                     .fillMaxWidth()
                     .fillMaxSize()
                     .hazeSource(hazeState),
-                enterTransition = {
-                    fadeIn(tween(220)) + slideInHorizontally(tween(240)) { it / 10 }
-                },
-                exitTransition = { fadeOut(tween(150)) },
-                popEnterTransition = { fadeIn(tween(200)) },
-                popExitTransition = {
-                    fadeOut(tween(150)) + slideOutHorizontally(tween(220)) { it / 10 }
-                },
+                enterTransition = { fadeIn(tween(110)) },
+                exitTransition = { fadeOut(tween(80)) },
+                popEnterTransition = { fadeIn(tween(110)) },
+                popExitTransition = { fadeOut(tween(80)) },
             ) {
-                composable(Routes.AI) {
+                composable(
+                    route = Routes.AI,
+                    enterTransition = { EnterTransition.None },
+                    exitTransition = { ExitTransition.None },
+                ) {
                     AiScreen(
                         container = container,
                         onOpenSettings = { nav.navigate(Routes.AI_SETTINGS) },
@@ -128,15 +139,27 @@ fun MainScaffold(container: AppContainer) {
                 composable(Routes.AI_SETTINGS) {
                     AiSettingsScreen(container = container, onBack = { nav.popBackStack() })
                 }
-                composable(Routes.BAR) { BarScreen(container, nav) }
-                composable(Routes.RECIPES) {
+                composable(
+                    route = Routes.BAR,
+                    enterTransition = { EnterTransition.None },
+                    exitTransition = { ExitTransition.None },
+                ) { BarScreen(container, nav) }
+                composable(
+                    route = Routes.RECIPES,
+                    enterTransition = { EnterTransition.None },
+                    exitTransition = { ExitTransition.None },
+                ) {
                     RecipesScreen(
                         container = container,
                         onOpenRecipe = { id -> nav.navigate(Routes.detail(id)) },
                         onCreate = { nav.navigate(Routes.RECIPE_NEW) },
                     )
                 }
-                composable(Routes.ME) {
+                composable(
+                    route = Routes.ME,
+                    enterTransition = { EnterTransition.None },
+                    exitTransition = { ExitTransition.None },
+                ) {
                     MeScreen(
                         container = container,
                         onOpenTheme = { nav.navigate(Routes.THEME) },
@@ -191,6 +214,7 @@ fun MainScaffold(container: AppContainer) {
         if (showDock) {
             CuplineDock(
                 hazeState = hazeState,
+                hazeEnabled = hazeEnabled,
                 currentRoute = currentRoute,
                 onSelect = { route ->
                     nav.navigate(route) {
@@ -211,6 +235,7 @@ fun MainScaffold(container: AppContainer) {
 @Composable
 private fun CuplineDock(
     hazeState: HazeState,
+    hazeEnabled: Boolean,
     currentRoute: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -218,8 +243,8 @@ private fun CuplineDock(
     val hazeStyle = HazeStyle(
         backgroundColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
         tint = HazeTint(MaterialTheme.colorScheme.surface.copy(alpha = 0.22f)),
-        blurRadius = 28.dp,
-        noiseFactor = 0.02f,
+        blurRadius = 16.dp,
+        noiseFactor = 0f,
     )
     Box(
         modifier = modifier
@@ -231,9 +256,17 @@ private fun CuplineDock(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .hazeEffect(state = hazeState, style = hazeStyle),
+                .then(
+                    if (hazeEnabled) {
+                        Modifier.hazeEffect(state = hazeState, style = hazeStyle) {
+                            inputScale = HazeInputScale.Fixed(0.5f)
+                        }
+                    } else {
+                        Modifier
+                    },
+                ),
             shape = RoundedCornerShape(30.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.68f),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = if (hazeEnabled) 0.68f else 0.9f),
             border = BorderStroke(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f),

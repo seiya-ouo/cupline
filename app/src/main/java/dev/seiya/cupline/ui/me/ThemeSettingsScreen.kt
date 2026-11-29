@@ -38,9 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.seiya.cupline.AppContainer
-import dev.seiya.cupline.ui.theme.AccentMint
-import dev.seiya.cupline.ui.theme.AccentPink
-import dev.seiya.cupline.ui.theme.Orange
+import dev.seiya.cupline.ui.theme.ThemeAccents
+import dev.seiya.cupline.ui.theme.accentSwatch
 import kotlinx.coroutines.launch
 
 private val MODES = listOf(
@@ -49,11 +48,7 @@ private val MODES = listOf(
     "dark" to "深色",
 )
 
-private val ACCENTS = listOf(
-    "orange" to ("液橙" to Orange),
-    "pink" to ("莓粉" to AccentPink),
-    "mint" to ("青柠" to AccentMint),
-)
+private val ACCENTS = ThemeAccents.map { it.key to (it.label to accentSwatch(it.key)) }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

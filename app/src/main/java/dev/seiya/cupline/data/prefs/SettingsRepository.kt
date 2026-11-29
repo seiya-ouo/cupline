@@ -15,7 +15,7 @@ class SettingsRepository(private val context: Context) {
 
     val defaultUnit: Flow<String> = context.settingsDataStore.data.map { it[KEY_UNIT] ?: "ml" }
     val themeMode: Flow<String> = context.settingsDataStore.data.map { it[KEY_THEME] ?: "dark" }
-    val accentMode: Flow<String> = context.settingsDataStore.data.map { it[KEY_ACCENT] ?: "orange" }
+    val accentMode: Flow<String> = context.settingsDataStore.data.map { it[KEY_ACCENT] ?: "amber" }
 
     val provider: Flow<String> = context.settingsDataStore.data.map { it[KEY_PROVIDER] ?: "DeepSeek" }
     val baseUrl: Flow<String> = context.settingsDataStore.data.map {
