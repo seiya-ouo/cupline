@@ -9,7 +9,7 @@
 
 Android 调酒配比 App：**酒柜驱动** + **自带 API Key 的 AI 配方推荐** + **离线可用的配比计算**。
 
-> **状态：M1 已完成，M2 AI（BYOK + JSON 校验 + 本地兜底）已接入**；等待用真实 Key 做生成验收。PRD 见 [docs/需求文档.md](docs/需求文档.md)。
+> **v1.0.0 已发布**：[下载 APK](https://github.com/seiya-ouo/cupline/releases/tag/v1.0.0)（Android 8.0+）。AI 为 BYOK + JSON 严格校验 + 本地兜底，材料风味画像由本地规则生成、可在酒柜手动修改或 AI 校准。PRD 见 [docs/需求文档.md](docs/需求文档.md)。
 
 ## 是什么
 
