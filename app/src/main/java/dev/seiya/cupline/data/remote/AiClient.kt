@@ -145,7 +145,7 @@ class AiClient(
         note: String? = null,
     ): FlavorOutcome = withContext(Dispatchers.IO) {
         if (config.apiKey.isBlank()) return@withContext FlavorOutcome(error = "还没有填写 API Key")
-        val axisKeys = FlavorAxis.entries.joinToString("、") { "${it.key}(${it.label})" }
+        val axisKeys = FlavorAxis.entries.joinToString("、") { "${it.key}(${it.label}: ${it.hint})" }
         val system = """
             你是调酒材料风味分析器。只输出一个 JSON 对象，不要 markdown、不要解释。
             字段：$axisKeys。每个字段是 0–5 的整数，0 表示没有该风味。

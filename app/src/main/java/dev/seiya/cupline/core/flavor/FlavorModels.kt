@@ -1,19 +1,19 @@
 package dev.seiya.cupline.core.flavor
 
-enum class FlavorAxis(val key: String, val label: String) {
-    SWEET("sweet", "甜"),
-    SOUR("sour", "酸"),
-    BITTER("bitter", "苦"),
-    SALTY("salty", "咸"),
-    UMAMI("umami", "鲜"),
-    SPICY("spicy", "辣"),
-    FIZZ("fizz", "气泡"),
-    CREAMY("creamy", "奶油"),
-    SMOKY("smoky", "烟熏"),
-    HERBAL("herbal", "草本"),
-    FRUITY("fruity", "果香"),
-    FLORAL("floral", "花香"),
-    BODY("body", "酒体"),
+enum class FlavorAxis(val key: String, val label: String, val hint: String) {
+    SWEET("sweet", "甜", "甜味强度"),
+    SOUR("sour", "酸", "酸味强度"),
+    BITTER("bitter", "苦", "苦味强度"),
+    SALTY("salty", "咸", "咸味强度"),
+    UMAMI("umami", "鲜", "鲜味/谷氨酸感"),
+    SPICY("spicy", "辣", "辣椒素带来的灼辣感"),
+    FIZZ("fizz", "气泡", "碳酸气泡感"),
+    CREAMY("creamy", "奶油", "奶脂/顺滑感"),
+    SMOKY("smoky", "烟熏", "烟熏/泥煤/烘烤感"),
+    HERBAL("herbal", "草本", "草本/植物/香料感"),
+    FRUITY("fruity", "果香", "水果香气"),
+    FLORAL("floral", "花香", "花香/花香调"),
+    BODY("body", "醇厚", "口感厚度/粘稠度，不是酒精度"),
 }
 
 data class FlavorProfile(
