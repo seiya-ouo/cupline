@@ -132,7 +132,7 @@ fun BarScreen(container: AppContainer, nav: NavController) {
                     columns = GridCells.Fixed(columns),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 16.dp, top = 4.dp, end = 16.dp, bottom = 96.dp,
+                        start = 16.dp, top = 4.dp, end = 16.dp, bottom = 130.dp,
                     ),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
