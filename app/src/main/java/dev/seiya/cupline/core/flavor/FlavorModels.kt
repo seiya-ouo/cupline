@@ -100,3 +100,15 @@ object FlavorRules {
         return FlavorProfile(axes = values, source = "rule", confidence = confidence)
     }
 }
+
+/** 多个材料的风味取每轴最大值，表示「这组材料能提供的主要风味」。 */
+fun aggregateFlavors(profiles: List<FlavorProfile>): FlavorProfile {
+    if (profiles.isEmpty()) return FlavorProfile()
+    val axes = mutableMapOf<FlavorAxis, Int>()
+    profiles.forEach { profile ->
+        profile.axes.forEach { (axis, value) ->
+            axes[axis] = maxOf(axes[axis] ?: 0, value)
+        }
+    }
+    return FlavorProfile(axes = axes, source = "materials", confidence = "medium")
+}

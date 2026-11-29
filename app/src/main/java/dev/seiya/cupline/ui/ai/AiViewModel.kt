@@ -11,13 +11,17 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.core.ai.AiCandidate
 import dev.seiya.cupline.core.ai.AiConfig
+import dev.seiya.cupline.core.ai.AiInventoryItem
 import dev.seiya.cupline.core.ai.AiPrefs
 import dev.seiya.cupline.core.ai.AiResponseParser
+import dev.seiya.cupline.core.flavor.FlavorProfile
 import dev.seiya.cupline.data.local.RecipeEntity
 import dev.seiya.cupline.data.local.RecipeItemEntity
 import dev.seiya.cupline.data.remote.AiClient
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -35,6 +39,20 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     var aiSelectsMaterials by mutableStateOf(true)
         private set
     val selected = container.materialSelection.selected
+    val selectedFlavors = combine(inventory, selected) { items, ids ->
+        items.filter { it.id in ids }
+    }.mapLatest { items ->
+        items.map { item ->
+            SelectedFlavor(
+                name = item.name,
+                profile = container.flavorRepository.profile(item.name, item.category),
+            )
+        }
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        emptyList(),
+    )
     var exclude by mutableStateOf<Set<String>>(emptySet())
         private set
 
@@ -159,7 +177,17 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 scene = scene,
                 count = count,
             )
-            val payload = useItems.map { Triple(it.name, it.nameEn, it.abv) }
+            val flavorByName = useItems.associate { item ->
+                item.name to container.flavorRepository.profile(item.name, item.category)
+            }
+            val payload = useItems.map { item ->
+                AiInventoryItem(
+                    name = item.name,
+                    nameEn = item.nameEn,
+                    abv = item.abv,
+                    flavor = flavorByName[item.name],
+                )
+            }
             val inventoryAbv = useItems.associate { it.name to it.abv }
             val outcome = client.generate(config, prefs, payload)
 
@@ -255,4 +283,9 @@ data class LocalRecommendation(
     val recipe: RecipeEntity,
     val coverage: Double,
     val ratio: String,
+)
+
+data class SelectedFlavor(
+    val name: String,
+    val profile: FlavorProfile,
 )

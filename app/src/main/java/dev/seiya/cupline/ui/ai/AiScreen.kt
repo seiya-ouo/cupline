@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +53,8 @@ import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.core.ai.AiCandidate
 import dev.seiya.cupline.core.ai.TASTE_KEYS
 import dev.seiya.cupline.core.ai.TASTE_LABELS
+import dev.seiya.cupline.core.flavor.FlavorAxis
+import dev.seiya.cupline.core.flavor.aggregateFlavors
 import dev.seiya.cupline.data.local.InventoryItemEntity
 import dev.seiya.cupline.data.local.RecipeEntity
 import kotlin.math.roundToInt
@@ -70,6 +73,7 @@ fun AiScreen(
     val vm: AiViewModel = viewModel(factory = AiViewModel.factory(container))
     val inventory by vm.inventory.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
+    val selectedFlavors by vm.selectedFlavors.collectAsStateWithLifecycle()
     val cupMl by vm.cupMl.collectAsStateWithLifecycle()
     var showExclude by remember { mutableStateOf(false) }
 
@@ -143,7 +147,46 @@ fun AiScreen(
             ) {
                 Text(if (selectedNames.isEmpty()) "去酒柜选材料" else "调整已选材料")
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+
+            if (vm.aiSelectsMaterials) {
+                Text(
+                    "AI 推荐模式：风味、酒感由 AI 根据酒柜决定，不显示调节项；切到自选可手动调整。",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                )
+            } else {
+                val aggregate = aggregateFlavors(selectedFlavors.map { it.profile })
+                SectionTitle("所选材料风味")
+                if (aggregate.axes.isEmpty()) {
+                    Text(
+                        if (selectedNames.isEmpty()) "选择材料后在这里显示它们的主要风味。"
+                        else "所选材料暂未识别风味，可在酒柜 → 编辑材料里手动校准。",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        FlavorAxis.entries.forEach { axis ->
+                            aggregate.axes[axis]?.takeIf { it >= 2 }?.let { value ->
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                ) {
+                                    Text(
+                                        "${axis.label} $value",
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                        fontSize = 12.sp,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (vm.exclude.isEmpty()) "没有排除材料"
                     else "已排除 ${vm.exclude.size} 种：${vm.exclude.joinToString("、")}",
@@ -223,6 +266,8 @@ fun AiScreen(
                         modifier = Modifier.padding(start = 8.dp),
                     )
                 }
+            }
+
             }
 
             Button(

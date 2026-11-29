@@ -24,6 +24,10 @@ object AiPrompts {
         6. 基酒类单样 10–120 ml；果汁/气泡水/糖浆等非酒精辅料单样可达 400 ml。
         7. 是否加冰由你按配方决定（steps/ice 里体现），不要额外声明冷热类型。
 
+        材料风味提示（可能不完全准确，只作搭配参考，不是硬约束）：
+        - inventory 里的 flavor 字段是材料的主要风味（如"酸 3 · 果香 4"）；名称明显冲突时以名称为准。
+        - 用它控制所选材料之间的平衡，不要机械照搬。
+
         软偏好（尽量贴近，不满足不判失败）：
         - sweetness / sourness / bitterness（0=不限，1–5）为目标强度；
         - booziness（低/中/高）在不超 ABV 上限前提下调整酒感；
@@ -50,15 +54,18 @@ object AiPrompts {
 
     fun userMessage(
         prefs: AiPrefs,
-        inventory: List<Triple<String, String?, Double?>>,
+        inventory: List<AiInventoryItem>,
     ): String {
         val inventoryJson = buildJsonArray {
-            inventory.forEach { (name, nameEn, abv) ->
+            inventory.forEach { item ->
                 add(
                     buildJsonObject {
-                        put("name", name)
-                        if (!nameEn.isNullOrBlank()) put("name_en", nameEn)
-                        if (abv != null) put("abv", abv)
+                        put("name", item.name)
+                        if (!item.nameEn.isNullOrBlank()) put("name_en", item.nameEn)
+                        if (item.abv != null) put("abv", item.abv)
+                        item.flavor?.takeIf { !it.isEmpty }?.let {
+                            put("flavor", it.summary())
+                        }
                     },
                 )
             }

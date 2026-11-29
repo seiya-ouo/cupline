@@ -320,6 +320,9 @@ private fun AddIngredientDialog(
     val filtered = remember(query, category, ordered) {
         IngredientSearch.filter(ordered, query, category).take(60)
     }
+    val flavorSummaries = remember(dict) {
+        dict.associate { it.id to FlavorRules.infer(it.name, it.category).summary(4) }
+    }
     val showAbv = categoryInput in ALCOHOLIC_CATEGORIES
 
     AlertDialog(
@@ -370,6 +373,13 @@ private fun AddIngredientDialog(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 12.sp,
                                     )
+                                    flavorSummaries[d.id]?.takeIf { it.isNotBlank() }?.let {
+                                        Text(
+                                            "风味：$it",
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontSize = 11.sp,
+                                        )
+                                    }
                                 }
                                 TextButton(onClick = { onPick(d) }) { Text("加入") }
                             }
@@ -430,6 +440,14 @@ private fun AddIngredientDialog(
                             label = { Text("酒精度 %（酒品专用，可空）") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    val preview = FlavorRules.infer(name.trim(), categoryInput)
+                    if (name.isNotBlank() && preview.axes.isNotEmpty()) {
+                        Text(
+                            "预计风味：${preview.summary()}",
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 12.sp,
                         )
                     }
                 }

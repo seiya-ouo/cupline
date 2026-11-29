@@ -76,3 +76,11 @@ val TASTE_LABELS = mapOf(
     "boozy" to "酒感",
     "aroma" to "香气",
 )
+
+/** AI 生成时传给模型的材料条目；flavor 只是提示，不是硬约束。 */
+data class AiInventoryItem(
+    val name: String,
+    val nameEn: String?,
+    val abv: Double?,
+    val flavor: dev.seiya.cupline.core.flavor.FlavorProfile? = null,
+)

@@ -3,6 +3,7 @@ package dev.seiya.cupline.data.remote
 import dev.seiya.cupline.core.ai.AiConfig
 import dev.seiya.cupline.core.ai.AiIngredient
 import dev.seiya.cupline.core.ai.AiPrefs
+import dev.seiya.cupline.core.ai.AiInventoryItem
 import dev.seiya.cupline.core.ai.AiPrompts
 import dev.seiya.cupline.core.flavor.FlavorAxis
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,7 @@ class AiClient(
     suspend fun generate(
         config: AiConfig,
         prefs: AiPrefs,
-        inventory: List<Triple<String, String?, Double?>>,
+        inventory: List<AiInventoryItem>,
     ): Outcome = withContext(Dispatchers.IO) {
         if (config.apiKey.isBlank()) return@withContext Outcome(error = "还没有填写 API Key")
         if (config.baseUrl.isBlank()) return@withContext Outcome(error = "还没有填写 Base URL")
