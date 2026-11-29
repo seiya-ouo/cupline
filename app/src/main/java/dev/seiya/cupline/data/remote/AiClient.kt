@@ -148,8 +148,15 @@ class AiClient(
         val axisKeys = FlavorAxis.entries.joinToString("、") { "${it.key}(${it.label}: ${it.hint})" }
         val system = """
             你是调酒材料风味分析器。只输出一个 JSON 对象，不要 markdown、不要解释。
-            字段：$axisKeys。每个字段是 0–5 的整数，0 表示没有该风味。
-            请结合材料名称、类别和常识判断，不确定的字段填 0。
+            字段：$axisKeys。每个字段是 2–5 的整数；1 分表示可以忽略，不要输出。
+            规则：
+            - 只写有把握、明显能感知到的风味，不要为了丰富而编造细微的花香、草本或酒体。
+            - body 是口感厚度/粘稠度，不是酒精度。
+            - 没有把握的字段直接省略；所有字段都可省略，但至少保留 1 个明显风味。
+            示例：
+            苹果汁 → {"sweet":3,"sour":2,"fruity":4}
+            辣椒酱 → {"spicy":4,"salty":2,"umami":2}
+            金酒 → {"herbal":3,"body":2}
         """.trimIndent()
         val user = "材料：$name\n类别：$category" + (note?.takeIf { it.isNotBlank() }?.let { "\n备注：$it" } ?: "")
         val body = buildJsonObject {
@@ -200,7 +207,7 @@ class AiClient(
         val axes = buildMap {
             FlavorAxis.entries.forEach { axis ->
                 val value = (root[axis.key] as? JsonPrimitive)?.intOrNull ?: return@forEach
-                if (value in 1..5) put(axis, value)
+                if (value in 2..5) put(axis, value)
             }
         }
         return if (axes.isEmpty()) FlavorOutcome(error = "AI 没有识别出风味") else FlavorOutcome(axes = axes)

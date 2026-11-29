@@ -555,11 +555,17 @@ private fun InventoryEditDialog(
                                         note = note.ifBlank { null },
                                     )) {
                                         else -> if (outcome.ok) {
-                                            aiSuggestion = FlavorProfile(
-                                                axes = outcome.axes,
-                                                source = "ai",
-                                                confidence = "medium",
-                                            )
+                                            val currentAxes = flavor?.significantAxes().orEmpty()
+                                            val aiAxes = FlavorProfile(outcome.axes).significantAxes()
+                                            if (aiAxes == currentAxes) {
+                                                flavorMessage = "AI 判断与当前一致，无需修改。"
+                                            } else {
+                                                aiSuggestion = FlavorProfile(
+                                                    axes = outcome.axes,
+                                                    source = "ai",
+                                                    confidence = "medium",
+                                                )
+                                            }
                                         } else {
                                             flavorMessage = outcome.error
                                         }

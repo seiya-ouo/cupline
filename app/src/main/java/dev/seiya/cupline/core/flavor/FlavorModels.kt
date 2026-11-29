@@ -23,6 +23,9 @@ data class FlavorProfile(
 ) {
     val isEmpty: Boolean get() = axes.isEmpty()
 
+    /** 只比较 2 分以上的明显风味，1 分视为噪音。 */
+    fun significantAxes(): Map<FlavorAxis, Int> = axes.filterValues { it >= 2 }
+
     fun summary(limit: Int = 6): String = FlavorAxis.entries
         .mapNotNull { axis -> axes[axis]?.let { axis.label to it } }
         .take(limit)
