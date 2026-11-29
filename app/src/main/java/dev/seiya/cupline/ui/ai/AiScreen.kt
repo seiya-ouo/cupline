@@ -208,8 +208,10 @@ fun AiScreen(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    FlavorAxis.entries.forEach { axis ->
-                        shownFlavors[axis]?.takeIf { it >= 2 }?.let { value ->
+                    shownFlavors.entries
+                        .filter { it.value >= 2 }
+                        .sortedByDescending { it.value }
+                        .forEach { (axis, value) ->
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -221,7 +223,6 @@ fun AiScreen(
                                 )
                             }
                         }
-                    }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -527,11 +528,15 @@ private fun FlavorTargetDialog(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    "初始值来自所选材料，可逐项调整目标强度。",
+                    "只显示所选材料提供的风味，按材料强度从高到低排列。",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                 )
-                FlavorAxis.entries.forEach { axis ->
+                val axes = base.entries
+                    .filter { it.value > 0 }
+                    .sortedByDescending { it.value }
+                    .map { it.key }
+                axes.forEach { axis ->
                     val value = values[axis] ?: 0
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(axis.label, fontSize = 13.sp, modifier = Modifier.width(48.dp))
