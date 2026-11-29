@@ -19,7 +19,6 @@ data class AiPrefs(
     val exclude: List<String> = emptyList(),
     val alcoholCap: Int = 100,           // 0=无酒精，10 / 20 / 100
     val cupMl: Int = 500,
-    val cupTickMl: Int = 25,
     val sweetness: Int = 0,              // 0=不限，1–5
     val sourness: Int = 0,
     val bitterness: Int = 0,

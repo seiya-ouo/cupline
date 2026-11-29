@@ -20,7 +20,7 @@ object AiPrompts {
            steps 3–6 条，每条 ≤40 字；风味五维（甜酸苦酒感香气）1–5 必须齐全。
         5. 成品液体体积（含稀释）按杯量设计：加冰时控制在 cup.capacity_ml 的 65–80%，
            给冰块留空间，不要把液体直接倒满容量；不加冰时可到 85–100%。
-           按 cup.tick_ml 的刻度线设计，steps 至少一条写"倒至 XXX ml 刻度线"。
+           steps 中写清目标 ml（例如"加至约 350 ml"），不要依赖刻度线。
         6. 基酒类单样 10–120 ml；果汁/气泡水/糖浆等非酒精辅料单样可达 400 ml。
         7. 是否加冰由你按配方决定（steps/ice 里体现），不要额外声明冷热类型。
 
@@ -77,7 +77,6 @@ object AiPrompts {
         val mustUseJson = buildJsonArray { prefs.mustUse.forEach { add(it) } }
         val cupJson = buildJsonObject {
             put("capacity_ml", prefs.cupMl)
-            put("tick_ml", prefs.cupTickMl)
         }
         val constraintsJson = buildJsonObject {
             put("alcohol_cap", prefs.alcoholCap)

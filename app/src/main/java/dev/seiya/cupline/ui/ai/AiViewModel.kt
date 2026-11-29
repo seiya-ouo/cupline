@@ -43,8 +43,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var cupMl by mutableIntStateOf(500)
         private set
-    var cupTickMl by mutableIntStateOf(25)
-        private set
 
     var sweetness by mutableIntStateOf(0)
         private set
@@ -80,7 +78,8 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         }
         viewModelScope.launch {
             container.barRepository.observeInventory().collect { list ->
-                if (selected.isEmpty()) selected = list.filter { it.inStock }.map { it.id }.toSet()
+                val available = list.filter { it.inStock }.map { it.id }.toSet()
+                selected = selected.intersect(available)
             }
         }
     }
@@ -101,7 +100,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
 
     fun updateAlcoholCap(value: Int) { alcoholCap = value }
     fun updateCupMl(value: Int) { cupMl = value.coerceIn(80, 900) }
-    fun updateCupTick(value: Int) { cupTickMl = value.coerceIn(5, 100) }
 
     fun updateSweetness(value: Int) { sweetness = value.coerceIn(0, 5) }
     fun updateSourness(value: Int) { sourness = value.coerceIn(0, 5) }
@@ -154,7 +152,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 exclude = exclude.toList(),
                 alcoholCap = alcoholCap,
                 cupMl = cupMl,
-                cupTickMl = cupTickMl,
                 sweetness = sweetness,
                 sourness = sourness,
                 bitterness = bitterness,

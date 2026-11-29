@@ -180,20 +180,6 @@ fun AiScreen(
                 singleLine = true,
                 modifier = Modifier.width(150.dp),
             )
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text("刻度", fontSize = 12.sp)
-                listOf(10, 20, 25, 50).forEach { tick ->
-                    FilterChip(
-                        selected = vm.cupTickMl == tick,
-                        onClick = { vm.updateCupTick(tick) },
-                        label = { Text("$tick") },
-                    )
-                }
-            }
 
             SectionTitle("风味偏好（不满足不会作废）")
             SliderRow("甜度", vm.sweetness, vm::updateSweetness)
@@ -297,7 +283,7 @@ fun AiScreen(
                 CandidateCard(
                     candidate = candidate,
                     cupMl = vm.cupMl,
-                    cupLabel = "量杯 ${vm.cupMl} ml · 每 ${vm.cupTickMl} ml 一格",
+                    cupLabel = "量杯 ${vm.cupMl} ml",
                 ) { vm.save(candidate) }
             }
 
