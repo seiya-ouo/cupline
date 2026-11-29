@@ -2,6 +2,7 @@ package dev.seiya.cupline.data.prefs
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dev.seiya.cupline.core.ai.AiConfig
@@ -16,6 +17,7 @@ class SettingsRepository(private val context: Context) {
     val defaultUnit: Flow<String> = context.settingsDataStore.data.map { it[KEY_UNIT] ?: "ml" }
     val themeMode: Flow<String> = context.settingsDataStore.data.map { it[KEY_THEME] ?: "dark" }
     val accentMode: Flow<String> = context.settingsDataStore.data.map { it[KEY_ACCENT] ?: "amber" }
+    val cupMl: Flow<Int> = context.settingsDataStore.data.map { it[KEY_CUP_ML] ?: 500 }
 
     val provider: Flow<String> = context.settingsDataStore.data.map { it[KEY_PROVIDER] ?: "DeepSeek" }
     val baseUrl: Flow<String> = context.settingsDataStore.data.map {
@@ -34,6 +36,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAccentMode(value: String) {
         context.settingsDataStore.edit { it[KEY_ACCENT] = value }
+    }
+
+    suspend fun setCupMl(value: Int) {
+        context.settingsDataStore.edit { it[KEY_CUP_ML] = value.coerceIn(80, 900) }
     }
 
     /** 保存 AI 配置；apiKey 留空表示不修改已保存的 Key。 */
@@ -68,6 +74,7 @@ class SettingsRepository(private val context: Context) {
         val KEY_UNIT = stringPreferencesKey("default_unit")
         val KEY_THEME = stringPreferencesKey("theme_mode")
         val KEY_ACCENT = stringPreferencesKey("theme_accent")
+        val KEY_CUP_ML = intPreferencesKey("cup_ml")
         val KEY_PROVIDER = stringPreferencesKey("ai_provider")
         val KEY_BASE_URL = stringPreferencesKey("ai_base_url")
         val KEY_MODEL = stringPreferencesKey("ai_model")

@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +55,9 @@ fun AiSettingsScreen(container: AppContainer, onBack: () -> Unit) {
     var hasKey by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
+    val savedCupMl by container.settingsRepository.cupMl
+        .collectAsStateWithLifecycle(initialValue = 500)
+    var cupText by remember(savedCupMl) { mutableStateOf(savedCupMl.toString()) }
 
     LaunchedEffect(Unit) {
         val config = container.settingsRepository.aiConfig()
@@ -98,6 +102,23 @@ fun AiSettingsScreen(container: AppContainer, onBack: () -> Unit) {
                 "使用你自己的 API Key（BYOK）。默认 DeepSeek，也可以选其他 OpenAI 兼容服务或本地 Ollama。",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
+            )
+
+            Text("出品", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
+            OutlinedTextField(
+                value = cupText,
+                onValueChange = { input ->
+                    cupText = input.filter { it.isDigit() }.take(3)
+                    cupText.toIntOrNull()?.let { value ->
+                        if (value in 80..900) {
+                            scope.launch { container.settingsRepository.setCupMl(value) }
+                        }
+                    }
+                },
+                label = { Text("量杯容量 ml") },
+                supportingText = { Text("AI 按这个容量控制成品体积，80–900 ml") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Text("服务商", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)

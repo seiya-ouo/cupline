@@ -40,8 +40,8 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
 
     var alcoholCap by mutableIntStateOf(100)
         private set
-    var cupMl by mutableIntStateOf(500)
-        private set
+    val cupMl = container.settingsRepository.cupMl
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 500)
 
     var sweetness by mutableIntStateOf(0)
         private set
@@ -98,7 +98,6 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     fun clearExclude() { exclude = emptySet() }
 
     fun updateAlcoholCap(value: Int) { alcoholCap = value }
-    fun updateCupMl(value: Int) { cupMl = value.coerceIn(80, 900) }
 
     fun updateSweetness(value: Int) { sweetness = value.coerceIn(0, 5) }
     fun updateSourness(value: Int) { sourness = value.coerceIn(0, 5) }
@@ -151,7 +150,7 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 mustUse = mustUse,
                 exclude = exclude.toList(),
                 alcoholCap = alcoholCap,
-                cupMl = cupMl,
+                cupMl = cupMl.value,
                 sweetness = sweetness,
                 sourness = sourness,
                 bitterness = bitterness,

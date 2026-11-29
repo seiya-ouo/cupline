@@ -69,6 +69,7 @@ fun AiScreen(
     val vm: AiViewModel = viewModel(factory = AiViewModel.factory(container))
     val inventory by vm.inventory.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
+    val cupMl by vm.cupMl.collectAsStateWithLifecycle()
     var showExclude by remember { mutableStateOf(false) }
 
     Scaffold { padding ->
@@ -177,17 +178,6 @@ fun AiScreen(
                     )
                 }
             }
-            var cupText by remember(vm.cupMl) { mutableStateOf(vm.cupMl.toString()) }
-            OutlinedTextField(
-                value = cupText,
-                onValueChange = { input ->
-                    cupText = input.filter { it.isDigit() }.take(3)
-                    cupText.toIntOrNull()?.let { vm.updateCupMl(it) }
-                },
-                label = { Text("量杯容量 ml") },
-                singleLine = true,
-                modifier = Modifier.width(150.dp),
-            )
 
             SectionTitle("风味偏好（不满足不会作废）")
             SliderRow("甜度", vm.sweetness, vm::updateSweetness)
@@ -290,8 +280,8 @@ fun AiScreen(
             vm.candidates.forEach { candidate ->
                 CandidateCard(
                     candidate = candidate,
-                    cupMl = vm.cupMl,
-                    cupLabel = "量杯 ${vm.cupMl} ml",
+                    cupMl = cupMl,
+                    cupLabel = "量杯 ${cupMl} ml",
                 ) { vm.save(candidate) }
             }
 
