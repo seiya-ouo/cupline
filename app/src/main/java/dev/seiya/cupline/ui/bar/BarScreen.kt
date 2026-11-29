@@ -2,11 +2,14 @@ package dev.seiya.cupline.ui.bar
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -24,18 +28,23 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,11 +60,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import dev.seiya.cupline.AppContainer
+import dev.seiya.cupline.core.flavor.FlavorAxis
+import dev.seiya.cupline.core.flavor.FlavorProfile
+import dev.seiya.cupline.data.remote.AiClient
 import dev.seiya.cupline.data.local.IngredientDictEntity
 import dev.seiya.cupline.data.local.InventoryItemEntity
 import dev.seiya.cupline.ui.nav.Routes
 import dev.seiya.cupline.ui.util.IngredientCategories
 import dev.seiya.cupline.ui.util.IngredientSearch
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** 只有酒品类才允许填写酒精度。 */
 private val ALCOHOLIC_CATEGORIES = setOf("基酒", "利口酒", "葡萄酒·味美思", "苦精")
@@ -190,6 +204,7 @@ fun BarScreen(container: AppContainer, nav: NavController) {
 
     editing?.let { item ->
         InventoryEditDialog(
+            container = container,
             item = item,
             onDismiss = { editing = null },
             onSave = { name, category, abv, note ->
@@ -446,6 +461,7 @@ private fun AddIngredientDialog(
 
 @Composable
 private fun InventoryEditDialog(
+    container: AppContainer,
     item: InventoryItemEntity,
     onDismiss: () -> Unit,
     onSave: (String, String, Double?, String?) -> Unit,
@@ -455,6 +471,17 @@ private fun InventoryEditDialog(
     var abv by remember(item.id) { mutableStateOf(item.abv?.toString().orEmpty()) }
     var note by remember(item.id) { mutableStateOf(item.note.orEmpty()) }
     val showAbv = category in ALCOHOLIC_CATEGORIES
+
+    var flavor by remember { mutableStateOf<FlavorProfile?>(null) }
+    var showEditor by remember { mutableStateOf(false) }
+    var aiBusy by remember { mutableStateOf(false) }
+    var aiSuggestion by remember { mutableStateOf<FlavorProfile?>(null) }
+    var flavorMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(name, category) {
+        flavor = container.flavorRepository.profile(name.trim(), category)
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -506,6 +533,86 @@ private fun InventoryEditDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("风味", fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { showEditor = true }) { Text("手动修改") }
+                    TextButton(
+                        onClick = {
+                            scope.launch {
+                                aiBusy = true
+                                flavorMessage = null
+                                val config = container.settingsRepository.aiConfig()
+                                if (config.apiKey.isBlank()) {
+                                    flavorMessage = "先在我的 → AI 设置里配置 Key"
+                                } else {
+                                    when (val outcome = AiClient().judgeFlavor(
+                                        config = config,
+                                        name = name.trim(),
+                                        category = category,
+                                        note = note.ifBlank { null },
+                                    )) {
+                                        else -> if (outcome.ok) {
+                                            aiSuggestion = FlavorProfile(
+                                                axes = outcome.axes,
+                                                source = "ai",
+                                                confidence = "medium",
+                                            )
+                                        } else {
+                                            flavorMessage = outcome.error
+                                        }
+                                    }
+                                }
+                                aiBusy = false
+                            }
+                        },
+                        enabled = !aiBusy,
+                    ) { Text(if (aiBusy) "判断中…" else "AI 校准") }
+                }
+                val current = flavor
+                if (current == null || current.isEmpty) {
+                    Text(
+                        "暂未识别，可手动设置或让 AI 判断。",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        FlavorAxis.entries.forEach { axis ->
+                            current.axes[axis]?.let { value ->
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                ) {
+                                    Text(
+                                        "${axis.label} $value",
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                        fontSize = 12.sp,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        "来源：${current.sourceLabel()} · 置信 ${
+                            when (current.confidence) {
+                                "high" -> "高"
+                                "medium" -> "中"
+                                else -> "低"
+                            }
+                        }",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.sp,
+                    )
+                }
+                flavorMessage?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                }
             }
         },
         confirmButton = {
@@ -520,6 +627,99 @@ private fun InventoryEditDialog(
                 },
                 enabled = name.isNotBlank(),
             ) { Text("保存") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    )
+
+    if (showEditor) {
+        FlavorEditorDialog(
+            initial = flavor ?: FlavorProfile(),
+            onSave = { axes ->
+                scope.launch {
+                    val profile = FlavorProfile(axes = axes, source = "user", confidence = "high")
+                    container.flavorRepository.saveUser(name.trim(), profile)
+                    flavor = profile
+                    showEditor = false
+                }
+            },
+            onDismiss = { showEditor = false },
+        )
+    }
+
+    aiSuggestion?.let { suggestion ->
+        AlertDialog(
+            onDismissRequest = { aiSuggestion = null },
+            title = { Text("AI 风味建议") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("当前：${flavor?.summary().orEmpty().ifBlank { "未识别" }}")
+                    Text("AI：${suggestion.summary()}")
+                    Text(
+                        "应用后会覆盖当前风味画像。",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            container.flavorRepository.saveAi(name.trim(), suggestion)
+                            flavor = suggestion
+                            aiSuggestion = null
+                        }
+                    },
+                ) { Text("应用") }
+            },
+            dismissButton = {
+                TextButton(onClick = { aiSuggestion = null }) { Text("保留当前") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun FlavorEditorDialog(
+    initial: FlavorProfile,
+    onSave: (Map<FlavorAxis, Int>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var values by remember { mutableStateOf(initial.axes.toMap()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("编辑风味") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                FlavorAxis.entries.forEach { axis ->
+                    val value = values[axis] ?: 0
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(axis.label, fontSize = 13.sp, modifier = Modifier.width(48.dp))
+                        Slider(
+                            value = value.toFloat(),
+                            onValueChange = { newValue ->
+                                values = values + (axis to newValue.roundToInt())
+                            },
+                            valueRange = 0f..5f,
+                            steps = 4,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            if (value == 0) "—" else "$value",
+                            fontSize = 12.sp,
+                            modifier = Modifier.width(22.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(values.filterValues { it > 0 }) }) { Text("保存") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
     )

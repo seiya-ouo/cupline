@@ -98,3 +98,18 @@ data class RecipeWithCount(
     @Embedded val recipe: RecipeEntity,
     val ingredientCount: Int,
 )
+
+@Dao
+interface FlavorDao {
+    @Query("SELECT * FROM ingredient_flavor WHERE name = :name LIMIT 1")
+    suspend fun get(name: String): IngredientFlavorEntity?
+
+    @Query("SELECT * FROM ingredient_flavor")
+    fun observeAll(): Flow<List<IngredientFlavorEntity>>
+
+    @Upsert
+    suspend fun upsert(item: IngredientFlavorEntity)
+
+    @Query("DELETE FROM ingredient_flavor WHERE name = :name")
+    suspend fun delete(name: String)
+}

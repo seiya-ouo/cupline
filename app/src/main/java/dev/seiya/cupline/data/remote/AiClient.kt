@@ -4,6 +4,7 @@ import dev.seiya.cupline.core.ai.AiConfig
 import dev.seiya.cupline.core.ai.AiIngredient
 import dev.seiya.cupline.core.ai.AiPrefs
 import dev.seiya.cupline.core.ai.AiPrompts
+import dev.seiya.cupline.core.flavor.FlavorAxis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -13,6 +14,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
@@ -125,6 +127,83 @@ class AiClient(
                 }
             }
         }.getOrElse { "连接失败：${it.message?.take(100)}" }
+    }
+
+
+    data class FlavorOutcome(
+        val axes: Map<FlavorAxis, Int> = emptyMap(),
+        val error: String? = null,
+    ) {
+        val ok: Boolean get() = axes.isNotEmpty() && error == null
+    }
+
+    /** 让 AI 判断单个材料的风味画像，严格返回 JSON；失败不影响本地结果。 */
+    suspend fun judgeFlavor(
+        config: AiConfig,
+        name: String,
+        category: String,
+        note: String? = null,
+    ): FlavorOutcome = withContext(Dispatchers.IO) {
+        if (config.apiKey.isBlank()) return@withContext FlavorOutcome(error = "还没有填写 API Key")
+        val axisKeys = FlavorAxis.entries.joinToString("、") { "${it.key}(${it.label})" }
+        val system = """
+            你是调酒材料风味分析器。只输出一个 JSON 对象，不要 markdown、不要解释。
+            字段：$axisKeys。每个字段是 0–5 的整数，0 表示没有该风味。
+            请结合材料名称、类别和常识判断，不确定的字段填 0。
+        """.trimIndent()
+        val user = "材料：$name\n类别：$category" + (note?.takeIf { it.isNotBlank() }?.let { "\n备注：$it" } ?: "")
+        val body = buildJsonObject {
+            put("model", config.model)
+            put("temperature", 0.2)
+            put("max_tokens", 500)
+            put("stream", false)
+            put(
+                "messages",
+                buildJsonArray {
+                    add(buildJsonObject { put("role", "system"); put("content", system) })
+                    add(buildJsonObject { put("role", "user"); put("content", user) })
+                },
+            )
+            if (supportsJsonMode(config.baseUrl)) {
+                put("response_format", buildJsonObject { put("type", "json_object") })
+            }
+        }.toString()
+        val request = Request.Builder()
+            .url(chatUrl(config.baseUrl))
+            .header("Authorization", "Bearer ${config.apiKey}")
+            .post(body.toRequestBody(media))
+            .build()
+        runCatching {
+            client.newCall(request).execute().use { response ->
+                val text = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    FlavorOutcome(error = httpError(response.code, text))
+                } else {
+                    val content = extractContent(text)
+                    if (content.isNullOrBlank()) {
+                        FlavorOutcome(error = extractError(text) ?: "AI 没有返回内容")
+                    } else {
+                        parseFlavor(content)
+                    }
+                }
+            }
+        }.getOrElse { FlavorOutcome(error = "网络错误：${it.message?.take(100)}") }
+    }
+
+    private fun parseFlavor(raw: String): FlavorOutcome {
+        val start = raw.indexOf('{')
+        val end = raw.lastIndexOf('}')
+        if (start < 0 || end <= start) return FlavorOutcome(error = "AI 返回的不是 JSON")
+        val body = raw.substring(start, end + 1)
+        val root = runCatching { json.parseToJsonElement(body) as JsonObject }.getOrNull()
+            ?: return FlavorOutcome(error = "AI 风味 JSON 解析失败")
+        val axes = buildMap {
+            FlavorAxis.entries.forEach { axis ->
+                val value = (root[axis.key] as? JsonPrimitive)?.intOrNull ?: return@forEach
+                if (value in 1..5) put(axis, value)
+            }
+        }
+        return if (axes.isEmpty()) FlavorOutcome(error = "AI 没有识别出风味") else FlavorOutcome(axes = axes)
     }
 
     private fun chatUrl(baseUrl: String): String {

@@ -77,3 +77,24 @@ data class RecipeItemEntity(
     val optional: Boolean = false,
     val sort: Int = 0,
 )
+
+@Entity(tableName = "ingredient_flavor")
+data class IngredientFlavorEntity(
+    @PrimaryKey val name: String,
+    val sweet: Int? = null,
+    val sour: Int? = null,
+    val bitter: Int? = null,
+    val salty: Int? = null,
+    val umami: Int? = null,
+    val spicy: Int? = null,
+    val fizz: Int? = null,
+    val creamy: Int? = null,
+    val smoky: Int? = null,
+    val herbal: Int? = null,
+    val fruity: Int? = null,
+    val floral: Int? = null,
+    val body: Int? = null,
+    val source: String = "rule",
+    val confidence: String = "medium",
+    val updatedAt: Long = System.currentTimeMillis(),
+)
