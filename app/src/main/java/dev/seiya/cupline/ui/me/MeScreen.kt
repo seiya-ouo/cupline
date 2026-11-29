@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -32,7 +33,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MeScreen(container: AppContainer) {
+fun MeScreen(container: AppContainer, onOpenTheme: () -> Unit) {
     val inventory by container.barRepository.observeInventory()
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val recipes by container.recipeRepository.observeRecipes()
@@ -100,14 +101,19 @@ fun MeScreen(container: AppContainer) {
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
 
-                    Text("主题", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("dark" to "深色", "light" to "浅色", "system" to "跟随系统")
-                            .forEach { (key, label) ->
-                                FilterChip(selected = theme == key, onClick = {
-                                    scope.launch { container.settingsRepository.setThemeMode(key) }
-                                }, label = { Text(label) })
-                            }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("主题", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                            Text(
+                                when (theme) {
+                                    "light" -> "浅色"
+                                    "system" -> "跟随系统"
+                                    else -> "深色"
+                                },
+                                fontSize = 14.sp,
+                            )
+                        }
+                        TextButton(onClick = onOpenTheme) { Text("主题设置") }
                     }
                 }
             }

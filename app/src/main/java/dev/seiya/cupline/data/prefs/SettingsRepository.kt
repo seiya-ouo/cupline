@@ -15,6 +15,7 @@ class SettingsRepository(private val context: Context) {
 
     val defaultUnit: Flow<String> = context.settingsDataStore.data.map { it[KEY_UNIT] ?: "ml" }
     val themeMode: Flow<String> = context.settingsDataStore.data.map { it[KEY_THEME] ?: "dark" }
+    val accentMode: Flow<String> = context.settingsDataStore.data.map { it[KEY_ACCENT] ?: "orange" }
 
     val provider: Flow<String> = context.settingsDataStore.data.map { it[KEY_PROVIDER] ?: "DeepSeek" }
     val baseUrl: Flow<String> = context.settingsDataStore.data.map {
@@ -29,6 +30,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setThemeMode(value: String) {
         context.settingsDataStore.edit { it[KEY_THEME] = value }
+    }
+
+    suspend fun setAccentMode(value: String) {
+        context.settingsDataStore.edit { it[KEY_ACCENT] = value }
     }
 
     /** 保存 AI 配置；apiKey 留空表示不修改已保存的 Key。 */
@@ -62,6 +67,7 @@ class SettingsRepository(private val context: Context) {
     private companion object {
         val KEY_UNIT = stringPreferencesKey("default_unit")
         val KEY_THEME = stringPreferencesKey("theme_mode")
+        val KEY_ACCENT = stringPreferencesKey("theme_accent")
         val KEY_PROVIDER = stringPreferencesKey("ai_provider")
         val KEY_BASE_URL = stringPreferencesKey("ai_base_url")
         val KEY_MODEL = stringPreferencesKey("ai_model")

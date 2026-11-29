@@ -1,11 +1,25 @@
 package dev.seiya.cupline.ui.nav
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.LocalBar
@@ -13,15 +27,19 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -35,16 +53,18 @@ import dev.seiya.cupline.ui.ai.AiSettingsScreen
 import dev.seiya.cupline.ui.bar.BarScreen
 import dev.seiya.cupline.ui.calc.CalculatorScreen
 import dev.seiya.cupline.ui.me.MeScreen
+import dev.seiya.cupline.ui.me.ThemeSettingsScreen
 import dev.seiya.cupline.ui.recipes.RecipeDetailScreen
 import dev.seiya.cupline.ui.recipes.RecipeEditScreen
 import dev.seiya.cupline.ui.recipes.RecipesScreen
 
 object Routes {
-    const val BAR = "bar"
-    const val RECIPES = "recipes"
     const val AI = "ai"
     const val AI_SETTINGS = "ai-settings"
+    const val BAR = "bar"
+    const val RECIPES = "recipes"
     const val ME = "me"
+    const val THEME = "theme-settings"
     const val RECIPE_DETAIL = "recipe/{id}"
     const val RECIPE_EDIT = "recipe/{id}/edit"
     const val CALC = "recipe/{id}/calc"
@@ -69,100 +89,180 @@ fun MainScaffold(container: AppContainer) {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
-    val showBottomBar = tabs.any { it.route == currentRoute }
+    val showDock = tabs.any { it.route == currentRoute }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (showBottomBar) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = {
-                                nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) },
-                        )
-                    }
-                }
+            if (showDock) {
+                CuplineDock(
+                    currentRoute = currentRoute,
+                    onSelect = { route ->
+                        nav.navigate(route) {
+                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
             }
         },
     ) { inner ->
         Box(
             modifier = Modifier.fillMaxSize().padding(inner),
-            contentAlignment = androidx.compose.ui.Alignment.TopCenter,
+            contentAlignment = Alignment.TopCenter,
         ) {
-        NavHost(
-            navController = nav,
-            startDestination = Routes.AI,
-            modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight(),
-        ) {
-            composable(Routes.BAR) { BarScreen(container, nav) }
-            composable(Routes.RECIPES) {
-                RecipesScreen(
-                    container = container,
-                    onOpenRecipe = { id -> nav.navigate(Routes.detail(id)) },
-                    onCreate = { nav.navigate(Routes.RECIPE_NEW) },
-                )
-            }
-            composable(Routes.AI) {
-                AiScreen(
-                    container = container,
-                    onOpenSettings = { nav.navigate(Routes.AI_SETTINGS) },
-                    onOpenRecipe = { id -> nav.navigate(Routes.detail(id)) },
-                )
-            }
-            composable(Routes.AI_SETTINGS) {
-                AiSettingsScreen(container = container, onBack = { nav.popBackStack() })
-            }
-            composable(Routes.ME) { MeScreen(container) }
+            NavHost(
+                navController = nav,
+                startDestination = Routes.AI,
+                modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxSize(),
+                enterTransition = {
+                    fadeIn(tween(220)) + slideInHorizontally(tween(240)) { it / 10 }
+                },
+                exitTransition = { fadeOut(tween(150)) },
+                popEnterTransition = { fadeIn(tween(200)) },
+                popExitTransition = {
+                    fadeOut(tween(150)) + slideOutHorizontally(tween(220)) { it / 10 }
+                },
+            ) {
+                composable(Routes.AI) {
+                    AiScreen(
+                        container = container,
+                        onOpenSettings = { nav.navigate(Routes.AI_SETTINGS) },
+                        onOpenRecipe = { id -> nav.navigate(Routes.detail(id)) },
+                    )
+                }
+                composable(Routes.AI_SETTINGS) {
+                    AiSettingsScreen(container = container, onBack = { nav.popBackStack() })
+                }
+                composable(Routes.BAR) { BarScreen(container, nav) }
+                composable(Routes.RECIPES) {
+                    RecipesScreen(
+                        container = container,
+                        onOpenRecipe = { id -> nav.navigate(Routes.detail(id)) },
+                        onCreate = { nav.navigate(Routes.RECIPE_NEW) },
+                    )
+                }
+                composable(Routes.ME) {
+                    MeScreen(
+                        container = container,
+                        onOpenTheme = { nav.navigate(Routes.THEME) },
+                    )
+                }
+                composable(Routes.THEME) {
+                    ThemeSettingsScreen(container = container, onBack = { nav.popBackStack() })
+                }
 
-            composable(
-                route = Routes.RECIPE_DETAIL,
-                arguments = listOf(navArgument("id") { type = NavType.LongType }),
-            ) { entry ->
-                val id = entry.arguments?.getLong("id") ?: 0L
-                RecipeDetailScreen(
-                    container = container,
-                    recipeId = id,
-                    onBack = { nav.popBackStack() },
-                    onCalc = { nav.navigate(Routes.calc(id)) },
-                    onEdit = { nav.navigate(Routes.edit(id)) },
-                )
-            }
-            composable(
-                route = Routes.CALC,
-                arguments = listOf(navArgument("id") { type = NavType.LongType }),
-            ) { entry ->
-                val id = entry.arguments?.getLong("id") ?: 0L
-                CalculatorScreen(container = container, recipeId = id, onBack = { nav.popBackStack() })
-            }
-            composable(
-                route = Routes.RECIPE_EDIT,
-                arguments = listOf(navArgument("id") { type = NavType.LongType }),
-            ) { entry ->
-                val id = entry.arguments?.getLong("id") ?: 0L
-                RecipeEditScreen(
-                    container = container,
-                    recipeId = id,
-                    onDone = { nav.popBackStack() },
-                    onBack = { nav.popBackStack() },
-                )
-            }
-            composable(Routes.RECIPE_NEW) {
-                RecipeEditScreen(
-                    container = container,
-                    recipeId = 0L,
-                    onDone = { nav.popBackStack() },
-                    onBack = { nav.popBackStack() },
-                )
+                composable(
+                    route = Routes.RECIPE_DETAIL,
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                ) { entry ->
+                    val id = entry.arguments?.getLong("id") ?: 0L
+                    RecipeDetailScreen(
+                        container = container,
+                        recipeId = id,
+                        onBack = { nav.popBackStack() },
+                        onCalc = { nav.navigate(Routes.calc(id)) },
+                        onEdit = { nav.navigate(Routes.edit(id)) },
+                    )
+                }
+                composable(
+                    route = Routes.CALC,
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                ) { entry ->
+                    val id = entry.arguments?.getLong("id") ?: 0L
+                    CalculatorScreen(container = container, recipeId = id, onBack = { nav.popBackStack() })
+                }
+                composable(
+                    route = Routes.RECIPE_EDIT,
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }),
+                ) { entry ->
+                    val id = entry.arguments?.getLong("id") ?: 0L
+                    RecipeEditScreen(
+                        container = container,
+                        recipeId = id,
+                        onDone = { nav.popBackStack() },
+                        onBack = { nav.popBackStack() },
+                    )
+                }
+                composable(Routes.RECIPE_NEW) {
+                    RecipeEditScreen(
+                        container = container,
+                        recipeId = 0L,
+                        onDone = { nav.popBackStack() },
+                        onBack = { nav.popBackStack() },
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun CuplineDock(currentRoute: String?, onSelect: (String) -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 22.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(30.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f),
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f),
+            ),
+            shadowElevation = 16.dp,
+            tonalElevation = 0.dp,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                tabs.forEach { tab ->
+                    val selected = currentRoute == tab.route
+                    val dockBg by animateColorAsState(
+                        targetValue = if (selected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                        } else {
+                            Color.Transparent
+                        },
+                        animationSpec = tween(220),
+                        label = "dockBg",
+                    )
+                    val dockTint by animateColorAsState(
+                        targetValue = if (selected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        animationSpec = tween(220),
+                        label = "dockTint",
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(dockBg)
+                            .clickable { onSelect(tab.route) }
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = tab.label,
+                            tint = dockTint,
+                        )
+                        Text(
+                            text = tab.label,
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = dockTint,
+                        )
+                    }
+                }
+            }
         }
     }
 }

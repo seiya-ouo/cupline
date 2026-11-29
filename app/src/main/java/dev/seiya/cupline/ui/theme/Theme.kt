@@ -56,8 +56,21 @@ private val LightColors = lightColorScheme(
     error = Color(0xFFB3261E),
 )
 
+val AccentPink = Color(0xFFFF6B9A)
+val AccentMint = Color(0xFF4CC38A)
+
+fun accentColor(name: String): Color = when (name) {
+    "pink" -> AccentPink
+    "mint" -> AccentMint
+    else -> Orange
+}
+
 @Composable
-fun CuplineTheme(mode: String = "dark", content: @Composable () -> Unit) {
+fun CuplineTheme(
+    mode: String = "dark",
+    accent: String = "orange",
+    content: @Composable () -> Unit,
+) {
     val dark = when (mode) {
         "light" -> false
         "system" -> isSystemInDarkTheme()
@@ -73,8 +86,10 @@ fun CuplineTheme(mode: String = "dark", content: @Composable () -> Unit) {
             }
         }
     }
+    val base = if (dark) DarkColors else LightColors
+    val scheme = base.copy(primary = accentColor(accent))
     MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
+        colorScheme = scheme,
         typography = Typography(),
         content = content,
     )
