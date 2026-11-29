@@ -29,6 +29,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -62,10 +63,12 @@ private val SCENES = listOf("餐前", "佐餐", "派对", "独饮", "睡前", "�
 fun AiScreen(
     container: AppContainer,
     onOpenSettings: () -> Unit,
+    onOpenMaterialPicker: () -> Unit,
     onOpenRecipe: (Long) -> Unit,
 ) {
     val vm: AiViewModel = viewModel(factory = AiViewModel.factory(container))
     val inventory by vm.inventory.collectAsStateWithLifecycle()
+    val selected by vm.selected.collectAsStateWithLifecycle()
     var showExclude by remember { mutableStateOf(false) }
 
     Scaffold { padding ->
@@ -126,20 +129,25 @@ fun AiScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp,
             )
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            val selectedNames = inventory.filter { it.id in selected }.map { it.name }
+            Text(
+                text = when {
+                    inventory.isEmpty() -> "酒柜是空的，先去添加材料。"
+                    selectedNames.isEmpty() && vm.aiSelectsMaterials ->
+                        "不勾选也可以，AI 会从整个酒柜自由搭配。"
+                    selectedNames.isEmpty() -> "自选模式需要至少选择 1 种材料。"
+                    else -> "已选 ${selectedNames.size} 种：${
+                        selectedNames.take(4).joinToString("、")
+                    }${if (selectedNames.size > 4) "…" else ""}"
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+            )
+            OutlinedButton(
+                onClick = onOpenMaterialPicker,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                inventory.forEach { item ->
-                    FilterChip(
-                        selected = item.id in vm.selected,
-                        onClick = { vm.toggleItem(item.id) },
-                        label = { Text(item.name) },
-                    )
-                }
-                if (inventory.isEmpty()) {
-                    Text("酒柜是空的，先去添加材料。", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(if (selectedNames.isEmpty()) "去酒柜选材料" else "调整已选材料")
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

@@ -59,6 +59,7 @@ import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.ui.ai.AiScreen
 import dev.seiya.cupline.ui.ai.AiSettingsScreen
 import dev.seiya.cupline.ui.bar.BarScreen
+import dev.seiya.cupline.ui.bar.MaterialPickerScreen
 import dev.seiya.cupline.ui.calc.CalculatorScreen
 import dev.seiya.cupline.ui.me.MeScreen
 import dev.seiya.cupline.ui.me.ThemeSettingsScreen
@@ -73,6 +74,7 @@ object Routes {
     const val RECIPES = "recipes"
     const val ME = "me"
     const val THEME = "theme-settings"
+    const val MATERIAL_PICKER = "bar/select"
     const val RECIPE_DETAIL = "recipe/{id}"
     const val RECIPE_EDIT = "recipe/{id}/edit"
     const val CALC = "recipe/{id}/calc"
@@ -126,6 +128,7 @@ fun MainScaffold(container: AppContainer) {
                     AiScreen(
                         container = container,
                         onOpenSettings = { nav.navigate(Routes.AI_SETTINGS) },
+                        onOpenMaterialPicker = { nav.navigate(Routes.MATERIAL_PICKER) },
                         onOpenRecipe = { id -> nav.navigate(Routes.detail(id)) },
                     )
                 }
@@ -137,6 +140,9 @@ fun MainScaffold(container: AppContainer) {
                     enterTransition = { EnterTransition.None },
                     exitTransition = { ExitTransition.None },
                 ) { BarScreen(container, nav) }
+                composable(Routes.MATERIAL_PICKER) {
+                    MaterialPickerScreen(container = container, onBack = { nav.popBackStack() })
+                }
                 composable(
                     route = Routes.RECIPES,
                     enterTransition = { EnterTransition.None },

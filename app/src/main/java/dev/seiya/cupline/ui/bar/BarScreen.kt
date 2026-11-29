@@ -54,6 +54,7 @@ import androidx.navigation.NavController
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.data.local.IngredientDictEntity
 import dev.seiya.cupline.data.local.InventoryItemEntity
+import dev.seiya.cupline.ui.nav.Routes
 import dev.seiya.cupline.ui.util.IngredientCategories
 import dev.seiya.cupline.ui.util.IngredientSearch
 
@@ -79,6 +80,11 @@ fun BarScreen(container: AppContainer, nav: NavController) {
         topBar = {
             TopAppBar(
                 title = { Text("酒柜") },
+                actions = {
+                    TextButton(onClick = { nav.navigate(Routes.MATERIAL_PICKER) }) {
+                        Text("选材料")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                 ),

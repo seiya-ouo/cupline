@@ -34,8 +34,7 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     /** true = AI 从酒柜里挑（可指定必用材料）；false = 只用勾选材料。 */
     var aiSelectsMaterials by mutableStateOf(true)
         private set
-    var selected by mutableStateOf<Set<Long>>(emptySet())
-        private set
+    val selected = container.materialSelection.selected
     var exclude by mutableStateOf<Set<String>>(emptySet())
         private set
 
@@ -79,7 +78,7 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             container.barRepository.observeInventory().collect { list ->
                 val available = list.filter { it.inStock }.map { it.id }.toSet()
-                selected = selected.intersect(available)
+                container.materialSelection.retain(available)
             }
         }
     }
@@ -89,7 +88,7 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun toggleItem(id: Long) {
-        selected = if (id in selected) selected - id else selected + id
+        container.materialSelection.toggle(id)
     }
 
     fun toggleExclude(name: String) {
@@ -137,7 +136,8 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 return@launch
             }
 
-            val selectedItems = inStockItems.filter { it.id in selected }
+            val selectedIds = container.materialSelection.selected.value
+            val selectedItems = inStockItems.filter { it.id in selectedIds }
             val useItems = if (aiSelectsMaterials) inStockItems else selectedItems
             if (useItems.isEmpty()) {
                 error = "先在酒柜里勾选至少一种材料，或切到「AI 推荐」。"
