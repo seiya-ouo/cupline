@@ -15,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,7 +23,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,7 +38,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MeScreen(container: AppContainer, onOpenTheme: () -> Unit) {
+fun MeScreen(container: AppContainer, onOpenTheme: () -> Unit, onOpenAiSettings: () -> Unit) {
     val inventory by container.barRepository.observeInventory()
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val recipes by container.recipeRepository.observeRecipes()
@@ -42,6 +47,9 @@ fun MeScreen(container: AppContainer, onOpenTheme: () -> Unit) {
         .collectAsStateWithLifecycle(initialValue = "ml")
     val theme by container.settingsRepository.themeMode
         .collectAsStateWithLifecycle(initialValue = "dark")
+    val cupMl by container.settingsRepository.cupMl
+        .collectAsStateWithLifecycle(initialValue = 500)
+    var cupText by remember(cupMl) { mutableStateOf(cupMl.toString()) }
     val scope = rememberCoroutineScope()
 
     Scaffold(
@@ -99,6 +107,21 @@ fun MeScreen(container: AppContainer, onOpenTheme: () -> Unit) {
                         }, label = { Text("oz") })
                     }
 
+                    OutlinedTextField(
+                        value = cupText,
+                        onValueChange = { input ->
+                            cupText = input.filter { it.isDigit() }.take(3)
+                            cupText.toIntOrNull()?.let { value ->
+                                if (value in 80..900) {
+                                    scope.launch { container.settingsRepository.setCupMl(value) }
+                                }
+                            }
+                        },
+                        label = { Text("量杯容量 ml（AI 用）") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
 
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -115,6 +138,31 @@ fun MeScreen(container: AppContainer, onOpenTheme: () -> Unit) {
                         }
                         TextButton(onClick = onOpenTheme) { Text("主题设置") }
                     }
+                }
+            }
+
+            Card(
+                onClick = onOpenAiSettings,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("AI 设置", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "服务商、模型、API Key",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp,
+                        )
+                    }
+                    Text(
+                        "›",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 22.sp,
+                    )
                 }
             }
 

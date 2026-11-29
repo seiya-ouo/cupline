@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -98,52 +99,44 @@ fun AiScreen(
                 }
             }
 
+            SectionTitle("材料（来自酒柜）")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    SectionTitle("材料（来自酒柜）")
-                }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Default.Settings, contentDescription = "AI 设置")
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = !vm.aiSelectsMaterials,
-                    onClick = { vm.updateAiSelectsMaterials(false) },
-                    label = { Text("自选材料") },
+                Text("自选 / 推荐", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Switch(
+                    checked = vm.aiSelectsMaterials,
+                    onCheckedChange = { vm.updateAiSelectsMaterials(it) },
                 )
-                FilterChip(
-                    selected = vm.aiSelectsMaterials,
-                    onClick = { vm.updateAiSelectsMaterials(true) },
-                    label = { Text("AI 推荐") },
+                Text(
+                    text = if (vm.aiSelectsMaterials) {
+                        "AI 从整个酒柜搭配；已勾选的材料作为必须用到"
+                    } else {
+                        "只使用你在酒柜勾选的材料"
+                    },
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
                 )
             }
-            Text(
-                if (vm.aiSelectsMaterials) {
-                    "AI 会从酒柜里有货的材料中搭配；勾选的材料作为「必须用到」。"
-                } else {
-                    "只使用你勾选的材料。"
-                },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
-            )
             val selectedNames = inventory.filter { it.id in selected }.map { it.name }
-            Text(
-                text = when {
-                    inventory.isEmpty() -> "酒柜是空的，先去添加材料。"
-                    selectedNames.isEmpty() && vm.aiSelectsMaterials ->
-                        "不勾选也可以，AI 会从整个酒柜自由搭配。"
-                    selectedNames.isEmpty() -> "自选模式需要至少选择 1 种材料。"
-                    else -> "已选 ${selectedNames.size} 种：${
-                        selectedNames.take(4).joinToString("、")
-                    }${if (selectedNames.size > 4) "…" else ""}"
-                },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp,
-            )
+            val selectionHint = when {
+                inventory.isEmpty() -> "酒柜是空的，先去添加材料。"
+                selectedNames.isNotEmpty() ->
+                    "已选 ${selectedNames.size} 种：${selectedNames.take(4).joinToString("、")}${if (selectedNames.size > 4) "…" else ""}"
+                !vm.aiSelectsMaterials -> "自选模式需要至少选择 1 种材料。"
+                else -> null
+            }
+            selectionHint?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                )
+            }
             OutlinedButton(
                 onClick = onOpenMaterialPicker,
                 modifier = Modifier.fillMaxWidth(),

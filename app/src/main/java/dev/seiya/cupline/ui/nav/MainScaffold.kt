@@ -162,6 +162,7 @@ fun MainScaffold(container: AppContainer) {
                     MeScreen(
                         container = container,
                         onOpenTheme = { nav.navigate(Routes.THEME) },
+                        onOpenAiSettings = { nav.navigate(Routes.AI_SETTINGS) },
                     )
                 }
                 composable(Routes.THEME) {
