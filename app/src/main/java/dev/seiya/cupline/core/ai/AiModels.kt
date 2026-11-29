@@ -26,6 +26,7 @@ data class AiPrefs(
     val mouthfeelTags: List<String> = emptyList(),
     val scene: String = "独饮",
     val count: Int = 3,
+    val flavorTargets: Map<String, Int> = emptyMap(), // 自选模式微调后的目标风味
 )
 
 data class AiIngredient(

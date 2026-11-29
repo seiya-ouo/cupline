@@ -14,6 +14,7 @@ import dev.seiya.cupline.core.ai.AiConfig
 import dev.seiya.cupline.core.ai.AiInventoryItem
 import dev.seiya.cupline.core.ai.AiPrefs
 import dev.seiya.cupline.core.ai.AiResponseParser
+import dev.seiya.cupline.core.flavor.FlavorAxis
 import dev.seiya.cupline.core.flavor.FlavorProfile
 import dev.seiya.cupline.data.local.RecipeEntity
 import dev.seiya.cupline.data.local.RecipeItemEntity
@@ -38,6 +39,13 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
     /** true = AI 从酒柜里挑（可指定必用材料）；false = 只用勾选材料。 */
     var aiSelectsMaterials by mutableStateOf(true)
         private set
+
+    /** 自选模式：从材料风味出发，用户微调后的目标风味。 */
+    var flavorTargets by mutableStateOf<Map<FlavorAxis, Int>>(emptyMap())
+        private set
+    var flavorCustomized by mutableStateOf(false)
+        private set
+    private var lastFlavorSelection: Set<Long> = emptySet()
     val selected = container.materialSelection.selected
     val selectedFlavors = combine(inventory, selected) { items, ids ->
         items.filter { it.id in ids }
@@ -107,6 +115,21 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
 
     fun toggleItem(id: Long) {
         container.materialSelection.toggle(id)
+    }
+
+    fun syncFlavorBase(selectedIds: Set<Long>, base: Map<FlavorAxis, Int>) {
+        if (selectedIds != lastFlavorSelection) {
+            lastFlavorSelection = selectedIds
+            flavorTargets = base
+            flavorCustomized = false
+        } else if (!flavorCustomized) {
+            flavorTargets = base
+        }
+    }
+
+    fun applyFlavorTargets(targets: Map<FlavorAxis, Int>) {
+        flavorTargets = targets
+        flavorCustomized = true
     }
 
     fun toggleExclude(name: String) {
@@ -182,6 +205,11 @@ class AiViewModel(private val container: AppContainer) : ViewModel() {
                 mouthfeelTags = if (auto) emptyList() else mouthfeelTags.toList(),
                 scene = if (auto) "独饮" else scene,
                 count = if (auto) 3 else count,
+                flavorTargets = if (auto) {
+                    emptyMap()
+                } else {
+                    flavorTargets.mapKeys { it.key.key }.mapValues { it.value }
+                },
             )
             val flavorByName = useItems.associate { item ->
                 item.name to container.flavorRepository.profile(item.name, item.category)

@@ -32,6 +32,7 @@ object AiPrompts {
         - sweetness / sourness / bitterness（0=不限，1–5）为目标强度；
         - booziness（低/中/高）在不超 ABV 上限前提下调整酒感；
         - mouthfeel_tags 尽量体现；
+        - flavor_targets 是用户微调后的目标风味（axis→1–5），尽量让成品贴近这些强度；
         - scene 为饮用场景，影响风格与描述。
 
         输出字段严格如下，不要数组外层多余字段:
@@ -77,6 +78,11 @@ object AiPrompts {
             put("sourness", prefs.sourness)
             put("bitterness", prefs.bitterness)
             put("mouthfeel_tags", buildJsonArray { prefs.mouthfeelTags.forEach { add(it) } })
+            if (prefs.flavorTargets.isNotEmpty()) {
+                put("flavor_targets", buildJsonObject {
+                    prefs.flavorTargets.forEach { (axis, value) -> put(axis, value) }
+                })
+            }
             put("exclude", buildJsonArray { prefs.exclude.forEach { add(it) } })
             put("count", prefs.count)
             put("mode", if (prefs.aiSelectsMaterials) "ai_select" else "my_bar")

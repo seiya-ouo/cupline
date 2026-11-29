@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +39,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,6 +76,11 @@ fun AiScreen(
     val inventory by vm.inventory.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
     val selectedFlavors by vm.selectedFlavors.collectAsStateWithLifecycle()
+    val materialAggregate = aggregateFlavors(selectedFlavors.map { it.profile })
+    var showFlavorTuning by remember { mutableStateOf(false) }
+    LaunchedEffect(selected, materialAggregate.axes) {
+        vm.syncFlavorBase(selected, materialAggregate.axes)
+    }
     val cupMl by vm.cupMl.collectAsStateWithLifecycle()
     var showExclude by remember { mutableStateOf(false) }
 
@@ -155,7 +162,7 @@ fun AiScreen(
                     fontSize = 12.sp,
                 )
             } else {
-                val aggregate = aggregateFlavors(selectedFlavors.map { it.profile })
+                val aggregate = materialAggregate
                 val selectedStock = inventory.filter { it.id in selected }
                 val hasAlcoholicSelection = selectedStock.any { (it.abv ?: 0.0) > 0.0 }
 
@@ -189,7 +196,8 @@ fun AiScreen(
             }
 
             SectionTitle("风味（来自所选材料）")
-            if (aggregate.axes.isEmpty()) {
+            val shownFlavors = vm.flavorTargets.ifEmpty { aggregate.axes }
+            if (shownFlavors.isEmpty()) {
                 Text(
                     "所选材料暂未识别风味，可在酒柜 → 编辑材料里校准。",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -201,7 +209,7 @@ fun AiScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     FlavorAxis.entries.forEach { axis ->
-                        aggregate.axes[axis]?.takeIf { it >= 2 }?.let { value ->
+                        shownFlavors[axis]?.takeIf { it >= 2 }?.let { value ->
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -216,11 +224,22 @@ fun AiScreen(
                     }
                 }
             }
-            Text(
-                "风味由所选材料决定；想调整就更换材料，或在酒柜里修改材料风味画像。",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 11.sp,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (vm.flavorCustomized) {
+                        "已按微调后的目标风味生成。"
+                    } else {
+                        "材料风味作为初始目标，可再微调。"
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = { showFlavorTuning = true },
+                    enabled = aggregate.axes.isNotEmpty(),
+                ) { Text("微调") }
+            }
 
             if (vm.alcoholCap == 0 && hasAlcoholicSelection) {
                 Text(
@@ -353,6 +372,18 @@ fun AiScreen(
         }
     }
 
+    if (showFlavorTuning) {
+        FlavorTargetDialog(
+            base = materialAggregate.axes,
+            initial = vm.flavorTargets,
+            onSave = {
+                vm.applyFlavorTargets(it)
+                showFlavorTuning = false
+            },
+            onDismiss = { showFlavorTuning = false },
+        )
+    }
+
     if (showExclude) {
         ExcludeDialog(
             inventory = inventory,
@@ -475,6 +506,58 @@ private fun candidateRatio(candidate: AiCandidate): String {
         val value = (ing.amount ?: 0.0) / base
         "${ing.name} ${if (value % 1.0 == 0.0) value.toInt().toString() else "%.1f".format(value)}"
     }
+}
+
+@Composable
+private fun FlavorTargetDialog(
+    base: Map<FlavorAxis, Int>,
+    initial: Map<FlavorAxis, Int>,
+    onSave: (Map<FlavorAxis, Int>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var values by remember { mutableStateOf(if (initial.isNotEmpty()) initial else base) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("微调风味") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    "初始值来自所选材料，可逐项调整目标强度。",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                )
+                FlavorAxis.entries.forEach { axis ->
+                    val value = values[axis] ?: 0
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(axis.label, fontSize = 13.sp, modifier = Modifier.width(48.dp))
+                        Slider(
+                            value = value.toFloat(),
+                            onValueChange = { newValue ->
+                                values = values + (axis to newValue.roundToInt())
+                            },
+                            valueRange = 0f..5f,
+                            steps = 4,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            if (value == 0) "—" else "$value",
+                            fontSize = 12.sp,
+                            modifier = Modifier.width(22.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(values.filterValues { it > 0 }) }) { Text("应用") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    )
 }
 
 @Composable
