@@ -25,7 +25,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -124,6 +123,9 @@ fun RecipesScreen(
             TopAppBar(
                 title = { Text("配方") },
                 actions = {
+                    IconButton(onClick = onCreate) {
+                        Icon(Icons.Default.Add, contentDescription = "新建配方")
+                    }
                     IconButton(onClick = { filterOpen = true }) {
                         BadgedBox(
                             badge = {
@@ -140,13 +142,6 @@ fun RecipesScreen(
                     containerColor = MaterialTheme.colorScheme.background,
                 ),
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCreate,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ) { Icon(Icons.Default.Add, contentDescription = "新建配方") }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
