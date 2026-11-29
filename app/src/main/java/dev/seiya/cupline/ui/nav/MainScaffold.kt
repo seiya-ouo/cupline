@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.materials.HazeMaterials
 import dev.seiya.cupline.AppContainer
 import dev.seiya.cupline.ui.ai.AiScreen
 import dev.seiya.cupline.ui.ai.AiSettingsScreen
@@ -85,6 +90,7 @@ private val tabs = listOf(
 @Composable
 fun MainScaffold(container: AppContainer) {
     val nav = rememberNavController()
+    val hazeState = remember { HazeState() }
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val showDock = tabs.any { it.route == currentRoute }
@@ -97,7 +103,11 @@ fun MainScaffold(container: AppContainer) {
             NavHost(
                 navController = nav,
                 startDestination = Routes.AI,
-                modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxSize(),
+                modifier = Modifier
+                    .widthIn(max = 720.dp)
+                    .fillMaxWidth()
+                    .fillMaxSize()
+                    .hazeSource(hazeState),
                 enterTransition = {
                     fadeIn(tween(220)) + slideInHorizontally(tween(240)) { it / 10 }
                 },
@@ -179,6 +189,7 @@ fun MainScaffold(container: AppContainer) {
         }
         if (showDock) {
             CuplineDock(
+                hazeState = hazeState,
                 currentRoute = currentRoute,
                 onSelect = { route ->
                     nav.navigate(route) {
@@ -198,6 +209,7 @@ fun MainScaffold(container: AppContainer) {
 
 @Composable
 private fun CuplineDock(
+    hazeState: HazeState,
     currentRoute: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -210,9 +222,11 @@ private fun CuplineDock(
         contentAlignment = Alignment.Center,
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .hazeEffect(state = hazeState, style = HazeMaterials.ultraThin()),
             shape = RoundedCornerShape(30.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f),
+            color = Color.Transparent,
             border = BorderStroke(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.22f),
